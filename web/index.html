@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>内容工作台 · 公众号内容生产，从选题到草稿一条流水线</title>
+<meta name="description" content="内容工作台是面向公众号运营者的 AI 内容生产平台：选题、查资料、写作、自检、去 AI 味、配图、排版、封面和公众号草稿一条流水线跑完。多账号、实时进度、质量门禁，只写草稿不群发。">
+<meta name="theme-color" content="#f5f3ed">
+<meta property="og:title" content="内容工作台 · 从选题到草稿，一条流水线跑完">
+<meta property="og:description" content="把公众号内容生产从六个窗口，变成一条可观测的流水线。只写草稿，不群发。">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<div class="scroll-progress" aria-hidden="true"><span></span></div>
+
+<header class="nav" id="top">
+  <div class="nav__inner">
+    <a class="brand" href="#top" aria-label="内容工作台首页">
+      <span class="brand__mark" aria-hidden="true">内</span>
+      <span class="brand__text">
+        <strong>内容工作台</strong>
+        <small>公众号内容生产平台</small>
+      </span>
+    </a>
+
+    <nav class="nav__links" id="site-nav" aria-label="主导航">
+      <a href="#problem">问题</a>
+      <a href="#flow">流程</a>
+      <a href="#quality">质量</a>
+      <a href="#ability">能力</a>
+      <a href="#gallery">界面</a>
+      <a href="#pricing">报价</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+
+    <div class="nav__actions">
+      <a class="btn btn--dark btn--sm" href="#flow">看完整流程</a>
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="打开导航">
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero__grid">
+      <div class="hero__copy">
+        <p class="eyebrow" ><span class="dot"></span>公众号内容生产平台</p>
+        <h1 >从选题到草稿，<br><em>一条流水线跑完。</em></h1>
+        <p class="hero__lede" >选题、查资料、写作、自检、去 AI 味、配图、排版、封面和草稿，在同一个工作台里连续完成。人只做三件事：定方向、审稿、点发布。</p>
+        <div class="hero__actions" >
+          <a class="btn btn--dark" href="#flow">看一条稿子怎么跑完</a>
+          <a class="btn btn--ghost" href="#gallery">查看界面</a>
+        </div>
+        <p class="hero__note" >
+          <span class="pill pill--green">只写草稿，不群发</span>
+          <span>发布权始终在人手里</span>
+        </p>
+      </div>
+
+      <div class="hero__visual" >
+        <div class="frame frame--hero">
+          <div class="frame__bar">
+            <span class="frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="frame__title">内容工作台 · 工作台</span>
+            <span class="frame__live"><i></i>实时</span>
+          </div>
+          <button class="frame__shot" type="button" data-lightbox="assets/dashboard.png" data-caption="工作台：任务总数、今日完成、执行中、平均评分、最近任务与最近草稿。">
+            <img src="assets/dashboard.png" width="1200" height="810" alt="内容工作台首页：左侧导航，右侧显示任务总数、今日完成、平均评分 95.6，以及最近任务和最近草稿列表" fetchpriority="high">
+          </button>
+        </div>
+        <div class="float-card float-card--score" aria-hidden="true">
+          <span class="float-card__label">质检</span>
+          <strong>96<small>/100</small></strong>
+          <span class="tag tag--green">通过</span>
+        </div>
+        <div class="float-card float-card--meta" aria-hidden="true">
+          <span><i class="live-dot"></i>已用 5 分 48 秒</span>
+          <strong>3,782 字</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero__stats" >
+      <div class="stat">
+        <span class="stat__num">8</span>
+        <span class="stat__label">个生产阶段<br>从选题到草稿</span>
+      </div>
+      <div class="stat">
+        <span class="stat__num">15–30<small>分钟</small></span>
+        <span class="stat__label">单篇常见耗时<br>实测最快 14.9 分钟</span>
+      </div>
+      <div class="stat">
+        <span class="stat__num">95.6<small>分</small></span>
+        <span class="stat__label">近期 10 篇平均质量分<br>区间 91–100</span>
+      </div>
+      <div class="stat">
+        <span class="stat__num">≈1<small>秒</small></span>
+        <span class="stat__label">任务状态刷新<br>长任务不用盯</span>
+      </div>
+    </div>
+
+    <p class="hero__proof" >平台自检 47 项全部通过 · 单篇正文 3,000–4,500 字 · 自动配图每篇最多 3 张并署名</p>
+  </section>
+
+  <!-- Problem -->
+  <section class="section" id="problem">
+    <div class="section__head">
+      <p class="kicker"><span>01</span>问题</p>
+      <h2>写一篇稿子，最累的不是写。</h2>
+      <p class="section__lede">选题、查资料、配图、排版、传草稿，散落在六个窗口里。每切换一次，注意力就断一次；任务一多，就不知道哪篇卡在哪。</p>
+    </div>
+
+    <div class="ledger" >
+      <div class="ledger__head" aria-hidden="true">
+        <span>过去：六个窗口</span>
+        <span>现在：一条流水线</span>
+      </div>
+      <div class="ledger__row">
+        <span class="ledger__before">选题靠刷热点，打开文档还是不知道写什么</span>
+        <span class="ledger__after">AI 给主题和写作 brief；也可从候选池、垂类种子题里选</span>
+      </div>
+      <div class="ledger__row">
+        <span class="ledger__before">查资料开十几个网页，数字记了一堆却找不到出处</span>
+        <span class="ledger__after">可选资料预取；写作时保留联网检索兜底，带数字的论断单独核查</span>
+      </div>
+      <div class="ledger__row">
+        <span class="ledger__before">初稿质量靠运气，改到第三版才像一篇稿</span>
+        <span class="ledger__after">固定写作结构 + 100 分制自检 + 阻塞问题清单</span>
+      </div>
+      <div class="ledger__row">
+        <span class="ledger__before">AI 味一眼看得出，读者先走一半</span>
+        <span class="ledger__after">只删改、不新增事实的去 AI 味环节</span>
+      </div>
+      <div class="ledger__row">
+        <span class="ledger__before">配图和正文对不上，只好随便塞三张</span>
+        <span class="ledger__after">按小节找真实照片，视觉模型复核后再插入，并写入图库署名</span>
+      </div>
+      <div class="ledger__row">
+        <span class="ledger__before">排版、封面、草稿各做一遍，最后还要手动搬运</span>
+        <span class="ledger__after">排版、封面、公众号草稿在流水线末尾一次完成</span>
+      </div>
+      <div class="ledger__row">
+        <span class="ledger__before">多个公众号来回切，最怕发错号</span>
+        <span class="ledger__after">账号归属、成员权限、工作区隔离；任务必须属于当前账号</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Flow -->
+  <section class="section section--flow" id="flow">
+    <div class="section__head">
+      <p class="kicker"><span>02</span>流程</p>
+      <h2>一条稿子，八个工位。</h2>
+      <p class="section__lede">平台在进入流水线前定好题目，写作 Agent 按写作合同完成初稿；每一步都有明确产出物，卡住时能看到卡在哪。</p>
+    </div>
+
+    <figure class="frame frame--wide" >
+      <div class="frame__bar">
+        <span class="frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="frame__title">实时工作流 · 化学单上哪些指标真的要紧</span>
+        <span class="frame__live"><i></i>已用 5 分 48 秒</span>
+      </div>
+      <button class="frame__shot" type="button" data-lightbox="assets/workflow.png" data-caption="实时工作流：选题、查资料、写作、去 AI 味、配图、排版、封面、草稿八个阶段，以及已写字数和预计剩余。">
+        <img src="assets/workflow.png" width="1200" height="660" alt="实时工作流界面：八个阶段节点，选题、写作、去 AI 味、配图已完成，正文 3,782 字，已用 5 分 48 秒" loading="lazy">
+      </button>
+    </figure>
+
+    <div class="flow" >
+      <div class="flow__rail" role="tablist" aria-label="生产阶段" aria-orientation="vertical">
+        <button class="flow__step is-active" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true" data-step="1">
+          <span class="flow__idx">01</span><span class="flow__name">选题</span><span class="flow__hint">定方向</span>
+        </button>
+        <button class="flow__step" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1" data-step="2">
+          <span class="flow__idx">02</span><span class="flow__name">查资料</span><span class="flow__hint">找依据</span>
+        </button>
+        <button class="flow__step" role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" tabindex="-1" data-step="3">
+          <span class="flow__idx">03</span><span class="flow__name">写作</span><span class="flow__hint">出初稿</span>
+        </button>
+        <button class="flow__step" role="tab" id="tab-4" aria-controls="panel-4" aria-selected="false" tabindex="-1" data-step="4">
+          <span class="flow__idx">04</span><span class="flow__name">去 AI 味</span><span class="flow__hint">改声口</span>
+        </button>
+        <button class="flow__step" role="tab" id="tab-5" aria-controls="panel-5" aria-selected="false" tabindex="-1" data-step="5">
+          <span class="flow__idx">05</span><span class="flow__name">配图</span><span class="flow__hint">对内容</span>
+        </button>
+        <button class="flow__step" role="tab" id="tab-6" aria-controls="panel-6" aria-selected="false" tabindex="-1" data-step="6">
+          <span class="flow__idx">06</span><span class="flow__name">排版</span><span class="flow__hint">成版式</span>
+        </button>
+        <button class="flow__step" role="tab" id="tab-7" aria-controls="panel-7" aria-selected="false" tabindex="-1" data-step="7">
+          <span class="flow__idx">07</span><span class="flow__name">封面</span><span class="flow__hint">做门面</span>
+        </button>
+        <button class="flow__step" role="tab" id="tab-8" aria-controls="panel-8" aria-selected="false" tabindex="-1" data-step="8">
+          <span class="flow__idx">08</span><span class="flow__name">草稿</span><span class="flow__hint">待发布</span>
+        </button>
+      </div>
+
+      <div class="flow__panels">
+        <article class="flow__panel is-active" role="tabpanel" id="panel-1" aria-labelledby="tab-1" data-step="1">
+          <header class="flow__panel-head">
+            <span class="flow__phase">阶段 1 / 8</span>
+            <h3>选题：先把方向定死</h3>
+          </header>
+          <p>输入一个主题和想法，或直接贴一篇成稿。没思路时点「让 AI 定题」，平台给出主题与写作 brief，进入流水线后不允许自行换题。</p>
+          <dl class="facts">
+            <div><dt>平台负责</dt><dd>候选池、垂类种子题、类目 × 题型组合、AI 新角度；同时查重账号选题历史与任务索引</dd></div>
+            <div><dt>你来决定</dt><dd>确认方向，或把主题、结构、篇幅交给平台判断</dd></div>
+            <div><dt>产出物</dt><dd><code>user-brief.md</code> · 确定的题目与写作合同</dd></div>
+          </dl>
+        </article>
+
+        <article class="flow__panel" role="tabpanel" id="panel-2" aria-labelledby="tab-2" data-step="2" hidden>
+          <header class="flow__panel-head">
+            <span class="flow__phase">阶段 2 / 8</span>
+            <h3>查资料：把依据找齐</h3>
+          </header>
+          <p>写作前可选资料预取，整理成资料卡；没有预取时，写作 Agent 自己联网检索兜底，不把「看起来对」的数字直接写进正文。</p>
+          <dl class="facts">
+            <div><dt>平台负责</dt><dd>公开资料检索与整理、资料卡、来源记录</dd></div>
+            <div><dt>你来决定</dt><dd>补充只有你知道的业务事实、价格或服务细节</dd></div>
+            <div><dt>产出物</dt><dd><code>research.md</code> · <code>research.json</code></dd></div>
+          </dl>
+        </article>
+
+        <article class="flow__panel" role="tabpanel" id="panel-3" aria-labelledby="tab-3" data-step="3" hidden>
+          <header class="flow__panel-head">
+            <span class="flow__phase">阶段 3 / 8</span>
+            <h3>写作：按结构写够篇幅</h3>
+          </header>
+          <p>写作 Agent 按固定结构完成初稿，段落、加粗、小节都有约束。详情页实时显示已写字数、当前小节、已引用数据和预计剩余时间。</p>
+          <dl class="facts">
+            <div><dt>平台负责</dt><dd>按写作合同产出正文，过程中持续跑写作体检</dd></div>
+            <div><dt>你来决定</dt><dd>中途看进度，判断是继续等还是中断重跑</dd></div>
+            <div><dt>产出物</dt><dd><code>article.md</code> · 3,000–4,500 字长文</dd></div>
+          </dl>
+        </article>
+
+        <article class="flow__panel" role="tabpanel" id="panel-4" aria-labelledby="tab-4" data-step="4" hidden>
+          <header class="flow__panel-head">
+            <span class="flow__phase">阶段 4 / 8</span>
+            <h3>去 AI 味：只删改，不新增事实</h3>
+          </header>
+          <p>专治提纲腔、咨询报告腔和机械总结。改写只做删改，不引入新的事实和数字，保留原文判断与不确定性。</p>
+          <dl class="facts">
+            <div><dt>平台负责</dt><dd>消除套话、模板腔和均质段落，重排声口</dd></div>
+            <div><dt>你来决定</dt><dd>抽读开头和结尾，确认是否像这个号说话</dd></div>
+            <div><dt>产出物</dt><dd>去 AI 味后的正文，事实与数字保持不变</dd></div>
+          </dl>
+        </article>
+
+        <article class="flow__panel" role="tabpanel" id="panel-5" aria-labelledby="tab-5" data-step="5" hidden>
+          <header class="flow__panel-head">
+            <span class="flow__phase">阶段 5 / 8</span>
+            <h3>配图：按小节匹配，不是随便塞三张</h3>
+          </header>
+          <p>先按小节标题和正文生成搜索词，从 Pixabay、Unsplash、Pexels 取真实照片候选，再让支持看图的模型从候选里选最贴合的一张，插到对应小节并写入作者与图库署名。</p>
+          <dl class="facts">
+            <div><dt>平台负责</dt><dd>搜索词、候选图、图文匹配复核、插图与署名</dd></div>
+            <div><dt>你来决定</dt><dd>替换某张图、整节重配，或上传自己的照片</dd></div>
+            <div><dt>产出物</dt><dd><code>imgs/</code> · 每篇最多 3 张，带来源</dd></div>
+          </dl>
+        </article>
+
+        <article class="flow__panel" role="tabpanel" id="panel-6" aria-labelledby="tab-6" data-step="6" hidden>
+          <header class="flow__panel-head">
+            <span class="flow__phase">阶段 6 / 8</span>
+            <h3>排版：生成正文 HTML</h3>
+          </header>
+          <p>按账号配置的排版主题输出正文 HTML：小节、引用、图片、加粗都有统一规则，不用再开排版器手动调一遍。</p>
+          <dl class="facts">
+            <div><dt>平台负责</dt><dd>正文 HTML、排版主题、图片落位</dd></div>
+            <div><dt>你来决定</dt><dd>预览版式，必要时换主题</dd></div>
+            <div><dt>产出物</dt><dd><code>article.html</code></dd></div>
+          </dl>
+        </article>
+
+        <article class="flow__panel" role="tabpanel" id="panel-7" aria-labelledby="tab-7" data-step="7" hidden>
+          <header class="flow__panel-head">
+            <span class="flow__phase">阶段 7 / 8</span>
+            <h3>封面：真实照片 + 标题排版</h3>
+          </header>
+          <p>封面使用真实图库照片，配上从标题提炼的短句；同时生成文章摘要，作为草稿的分享文案。</p>
+          <dl class="facts">
+            <div><dt>平台负责</dt><dd>封面图、标题短句、摘要</dd></div>
+            <div><dt>你来决定</dt><dd>换封面、改短句</dd></div>
+            <div><dt>产出物</dt><dd><code>cover/</code> · <code>digest.txt</code></dd></div>
+          </dl>
+        </article>
+
+        <article class="flow__panel" role="tabpanel" id="panel-8" aria-labelledby="tab-8" data-step="8" hidden>
+          <header class="flow__panel-head">
+            <span class="flow__phase">阶段 8 / 8</span>
+            <h3>草稿：只写草稿，不群发</h3>
+          </header>
+          <p>点击推送后写入对应公众号草稿箱，记录内容指纹；已发出的草稿不会被盲目重推。是否发布、什么时候发布，由人在公众号后台决定。</p>
+          <dl class="facts">
+            <div><dt>平台负责</dt><dd>草稿写入、内容指纹、失败可判断</dd></div>
+            <div><dt>你来决定</dt><dd>审稿，点推送；发布动作始终留给人</dd></div>
+            <div><dt>产出物</dt><dd><code>draft-result.json</code> · 公众号草稿箱里的一篇草稿</dd></div>
+          </dl>
+        </article>
+      </div>
+    </div>
+
+    <p class="flow__foot" >人真正需要做的只有三件事：<strong>定方向、审稿、点发布。</strong></p>
+  </section>
+
+  <!-- Quality -->
+  <section class="section section--dark" id="quality">
+    <div class="quality">
+      <div class="quality__copy">
+        <p class="kicker kicker--light"><span>03</span>质量</p>
+        <h2>写完先自检，<br>不能发的先拦下来。</h2>
+        <p class="section__lede">每篇稿子都有 100 分制评分、A/B 级、阻塞问题和五维分项。带数字的论断会被抽出来核对出处，合规扫描覆盖广告法、医疗、金融高危表述。平台不保证每篇都完美，但能先把明显不能发的拦下来。</p>
+
+        <div class="checks">
+          <div class="check">
+            <span class="check__idx">01</span>
+            <h3>质量门禁</h3>
+            <p>开头抓力、信息密度、读者收益、可读性、节奏留存，五项加权出总分。</p>
+          </div>
+          <div class="check">
+            <span class="check__idx">02</span>
+            <h3>数字出处</h3>
+            <p>自动抽出带数字的论断，标出来源缺口；可人工标记「已核实」，只记时间与操作人，不改正文。</p>
+          </div>
+          <div class="check">
+            <span class="check__idx">03</span>
+            <h3>合规扫描</h3>
+            <p>广告法绝对化用语、医疗与金融高危表述，带误报降级：真实稿件不误杀，真实违规不漏检。</p>
+          </div>
+          <div class="check">
+            <span class="check__idx">04</span>
+            <h3>编辑体与标题</h3>
+            <p>检测模板化小节、满屏加粗、重复句式和均质段落；标题做清晰度与套路词评分。</p>
+          </div>
+        </div>
+      </div>
+
+      <figure class="report" >
+        <div class="report__head">
+          <span>质检报告</span>
+          <span class="report__tag">演示账号 · 真实记录</span>
+        </div>
+        <img src="assets/quality.png" width="410" height="600" alt="质检面板截图：96 分通过，正文 3,461 字，开头抓力 20/20、信息密度 25/25、读者收益 20/20、可读性 20/20、节奏留存 11/15，没有阻塞问题" loading="lazy">
+        <figcaption>96 分通过，正文 3,461 字，无阻塞问题。质量分是内部质检参考，不是平台担保。</figcaption>
+      </figure>
+    </div>
+
+    <div class="quality__data" >
+      <div><strong>91–100</strong><span>近期 10 篇质量分区间</span></div>
+      <div><strong>95.6</strong><span>近期平均分</span></div>
+      <div><strong>3,000–4,500</strong><span>单篇正文字数</span></div>
+      <div><strong>47 / 47</strong><span>平台自检通过项</span></div>
+    </div>
+    <p class="quality__note">以上为演示账号近期实测数据。不同选题、资料量和模型状态都会影响时间与分数；涉及医疗、金融、法律等专业内容时，仍需专业人士复核。</p>
+  </section>
+
+  <!-- Ability -->
+  <section class="section" id="ability">
+    <div class="section__head">
+      <p class="kicker"><span>04</span>能力</p>
+      <h2>流水线之外，<br>还有团队真正需要的东西。</h2>
+      <p class="section__lede">不是把八个步骤塞进一个页面，而是让长任务可观测、多账号不串号、图片对得上内容、发布权留在人手里。</p>
+    </div>
+
+    <div class="cards" >
+      <article class="card">
+        <div class="card__top">
+          <span class="card__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="5" cy="6" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M5 8v4a2 2 0 0 0 2 2h3M19 8v4a2 2 0 0 1-2 2h-3"/></svg>
+          </span>
+          <span class="card__tag">约 1 秒刷新</span>
+        </div>
+        <h3>实时工作流</h3>
+        <p>阶段、已写字数、当前小节、已引用数据、预计剩余和中断诊断都在一个页面。进程消失、长时间无产出、模型额度问题，先告诉你要重试还是换模型。</p>
+      </article>
+
+      <article class="card">
+        <div class="card__top">
+          <span class="card__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.6-3 2.7-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/><circle cx="17" cy="9" r="2.2"/><path d="M15.5 14.7c2.6-.3 4.4 1.1 5 3.8"/></svg>
+          </span>
+          <span class="card__tag">权限隔离</span>
+        </div>
+        <h3>多公众号，不串号</h3>
+        <p>每个公众号有独立的 AppID、AppSecret、草稿箱 token 和内容档案，绑定自己的默认垂类。管理员看全部账号，成员只看自己名下。</p>
+      </article>
+
+      <article class="card">
+        <div class="card__top">
+          <span class="card__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="18" cy="17" r="2"/></svg>
+          </span>
+          <span class="card__tag">2 个并行槽位</span>
+        </div>
+        <h3>队列与并行</h3>
+        <p>同账号两个写作槽位，满了自动排队。页面直接写明槽位被哪个任务占着、当前排在等什么，任务多也不互相覆盖。</p>
+      </article>
+
+      <article class="card">
+        <div class="card__top">
+          <span class="card__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg>
+          </span>
+          <span class="card__tag">每篇最多 3 张</span>
+        </div>
+        <h3>按小节配图</h3>
+        <p>真实图库照片，不是随机生成的图。搜索词、候选图、视觉复核、插入位置和作者署名都随稿走，重要文章也可以人工换图或上传自己的照片。</p>
+      </article>
+
+      <article class="card">
+        <div class="card__top">
+          <span class="card__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/><path d="m4 6 5-3 5 4 6-4"/></svg>
+          </span>
+          <span class="card__tag">一处产出</span>
+        </div>
+        <h3>传播素材一起生成</h3>
+        <p>标题候选、分享文案和小红书草稿随正文产出。审稿通过后，同一篇内容可以按不同平台的口径直接分发。</p>
+      </article>
+
+      <article class="card card--dark">
+        <div class="card__top">
+          <span class="card__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2"/></svg>
+          </span>
+          <span class="card__tag">不群发</span>
+        </div>
+        <h3>只写草稿，发布权给人</h3>
+        <p>草稿写入记录内容指纹，已发出的草稿不盲目重推。平台刻意不绕过运营者直接群发：重复劳动交出去，最终判断和发布留在人手里。</p>
+      </article>
+    </div>
+
+    <aside class="learning" >
+      <div class="learning__copy">
+        <p class="kicker kicker--inline"><span>05</span>持续学习</p>
+        <h3>写得越久，越像这个号。</h3>
+        <p>把同赛道真实 10w+ 文章收进语料，合格且有增量才训练进账号写作记忆；24 小时节流、连续退化自动回滚、范文重合审计，避免越学越偏或整段照搬。</p>
+      </div>
+      <ul class="learning__list">
+        <li><strong>选题库与复盘</strong><span>记录历史选题、阅读和涨粉数据，不重复写旧题。</span></li>
+        <li><strong>爆款对标</strong><span>拿真实爆款当尺子量稿子，门槛随赛道自校准。</span></li>
+        <li><strong>原创保护</strong><span>阻止整段照搬、标题高仿和过量片段复用。</span></li>
+      </ul>
+    </aside>
+  </section>
+
+  <!-- Team -->
+  <section class="section section--band" id="team">
+    <div class="section__head">
+      <p class="kicker"><span>06</span>团队</p>
+      <h2>多个公众号，多个客户，<br>不用来回切。</h2>
+      <p class="section__lede">适合代运营、工作室和多门店团队：账号归属清晰，成员各看各的，任务多时自动排队。</p>
+    </div>
+
+    <div class="team">
+      <div class="team__copy" >
+        <ul class="bullets">
+          <li><span>01</span><div><strong>一号一档</strong><p>每个公众号独立凭证、内容档案和默认垂类，任务指定发到哪个号，草稿写入前先校验归属。</p></div></li>
+          <li><span>02</span><div><strong>角色分开</strong><p>管理员看全部账号、任务与设置；成员只看自己名下内容。新增账号时先验证凭证，再允许任务进入。</p></div></li>
+          <li><span>03</span><div><strong>排队有解释</strong><p>槽位满了自动排队，页面写明在等谁、排了多久；槽位释放后自动接下一个。</p></div></li>
+        </ul>
+      </div>
+
+      <div class="team__shots">
+        <figure class="shot-card" >
+          <button type="button" data-lightbox="assets/accounts.png" data-caption="公众号管理：一个平台接入多个公众号，凭证各自独立，带归属与工作区状态。">
+            <img src="assets/accounts.png" width="1200" height="310" alt="公众号管理界面：已接入公众号，显示任务数、已推草稿数、默认作者、归属和工作区状态" loading="lazy">
+          </button>
+          <figcaption>公众号管理 · 归属与凭证各自独立</figcaption>
+        </figure>
+        <figure class="shot-card" >
+          <button type="button" data-lightbox="assets/queue.png" data-caption="队列：槽位被占用时自动排队，页面写明在等哪个任务、已排队多久。">
+            <img src="assets/queue.png" width="1200" height="600" alt="队列界面：待执行任务，显示等待槽位的原因和已排队时间" loading="lazy">
+          </button>
+          <figcaption>队列 · 谁占着槽位，一眼看到</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gallery -->
+  <section class="section" id="gallery">
+    <div class="section__head">
+      <p class="kicker"><span>07</span>界面</p>
+      <h2>界面就是生产现场。</h2>
+      <p class="section__lede">以下都是真实工作台截图，不是概念稿。点开可看大图。</p>
+    </div>
+
+    <div class="gallery" >
+      <figure class="shot-card shot-card--wide">
+        <button type="button" data-lightbox="assets/dashboard.png" data-caption="工作台：任务总数、今日完成、执行中、平均评分，以及最近任务与最近草稿。">
+          <img src="assets/dashboard.png" width="1200" height="810" alt="工作台首页截图：任务统计卡片和最近任务、最近草稿列表" loading="lazy">
+        </button>
+        <figcaption><strong>工作台</strong>打开就知道今天产出了什么、卡在哪里。</figcaption>
+      </figure>
+
+      <figure class="shot-card">
+        <button type="button" data-lightbox="assets/new-task.png" data-caption="新建任务：输入主题和想法，或直接贴成稿；没思路可以让 AI 定题。">
+          <img src="assets/new-task.png" width="660" height="560" alt="新建任务弹窗：输入想写什么，提供让 AI 定题、给角度、给大纲、给组数据等入口" loading="lazy">
+        </button>
+        <figcaption><strong>新建任务</strong>一个主题，或一篇现成稿。</figcaption>
+      </figure>
+
+      <figure class="shot-card">
+        <button type="button" data-lightbox="assets/images.png" data-caption="按小节配图：每个小节给出 3 张真实图库候选，AI 选出最贴合的一张，插入小节开头并署名。">
+          <img src="assets/images.png" width="410" height="510" alt="配图面板截图：两个小节各给出三张真实宠物照片候选，勾选最贴合的一张，带图库署名" loading="lazy">
+        </button>
+        <figcaption><strong>按小节配图</strong>候选里选一张，不是随便塞三张。</figcaption>
+      </figure>
+
+      <figure class="shot-card">
+        <button type="button" data-lightbox="assets/runs.png" data-caption="任务列表：每篇稿子的账号、状态、评分、正文长度、封面来源和更新时间。">
+          <img src="assets/runs.png" width="1200" height="810" alt="任务列表截图：多篇稿子的状态、评分、字数、封面来源和更新时间" loading="lazy">
+        </button>
+        <figcaption><strong>任务列表</strong>状态、评分、字数、封面来源一屏看完。</figcaption>
+      </figure>
+
+      <figure class="shot-card">
+        <button type="button" data-lightbox="assets/draftbox.png" data-caption="草稿箱：读取公众号后台里的真实草稿，列表里就是最终交付物。">
+          <img src="assets/draftbox.png" width="1200" height="810" alt="草稿箱截图：真实草稿列表，每条带封面缩略图、标题、摘要和创建时间" loading="lazy">
+        </button>
+        <figcaption><strong>草稿箱</strong>公众号后台里的真实草稿，不是本地文本。</figcaption>
+      </figure>
+
+      <figure class="shot-card">
+        <button type="button" data-lightbox="assets/metrics.png" data-caption="复盘：把阅读、在看、分享数据录回来，和每篇的质量分放在一起看。未认证订阅号可先手动录入。">
+          <img src="assets/metrics.png" width="1200" height="810" alt="复盘界面：已推草稿数、已录入数据、平均阅读，以及每篇稿子的质量分和阅读数据录入入口" loading="lazy">
+        </button>
+        <figcaption><strong>复盘</strong>质量分和阅读数据放在一起看。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Compare -->
+  <section class="section section--compare" id="compare">
+    <div class="section__head">
+      <p class="kicker"><span>08</span>对比</p>
+      <h2>和普通 AI 写作工具，<br>不是一类东西。</h2>
+      <p class="section__lede">通用写作工具交付一段文本；内容工作台交付一条从选题到公众号草稿的生产线。</p>
+    </div>
+
+    <div class="table-wrap" >
+      <table class="compare">
+        <thead>
+          <tr><th scope="col">维度</th><th scope="col">普通 AI 写作工具</th><th scope="col">内容工作台</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">交付物</th><td>一段需要自己拼接、排版的文本</td><td><strong>可进入公众号后台的草稿</strong></td></tr>
+          <tr><th scope="row">流程</th><td>单次生成，写完即止</td><td>选题、查资料、写作、去 AI 味、配图、排版、封面、草稿 8 个阶段</td></tr>
+          <tr><th scope="row">质量</th><td>靠自己读，凭感觉改</td><td>100 分制门禁、阻塞问题、五维分项、数字出处核查</td></tr>
+          <tr><th scope="row">配图</th><td>随机图，或要自己去图库找</td><td>按小节匹配真实图库，视觉模型复核，带署名</td></tr>
+          <tr><th scope="row">多账号</th><td>不涉及</td><td>账号归属、成员权限、队列与并行槽位</td></tr>
+          <tr><th scope="row">长任务</th><td>页面关了就不知道跑到哪</td><td>实时进度、预计剩余、中断诊断</td></tr>
+          <tr><th scope="row">发布</th><td>复制粘贴，或接自动群发</td><td><strong>只写草稿，人点发布</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="compare__note">如果你只需要一个聊天框来生成文字，这个平台会显得重；它解决的是重复劳动、返工和多账号可控。</p>
+  </section>
+
+  <!-- Fit -->
+  <section class="section" id="fit">
+    <div class="section__head">
+      <p class="kicker"><span>09</span>适用</p>
+      <h2>谁适合，谁不适合。</h2>
+      <p class="section__lede">先把边界说清楚，比什么都承诺更省时间。</p>
+    </div>
+
+    <div class="fit" >
+      <div class="fit__col fit__col--yes">
+        <h3><span aria-hidden="true">✓</span>适合你，如果</h3>
+        <ul>
+          <li>品牌方与企业公众号：有稳定内容需求，却没有专职编辑。</li>
+          <li>连锁门店与本地商家：需要持续输出到店、价格、服务类内容。</li>
+          <li>MCN、代运营、工作室：一个人要管多个客户、多个公众号。</li>
+          <li>机构、媒体与行业自媒体：要稳定长文，还要控制事实和质量。</li>
+          <li>个人创作者：想把选题、配图、排版的重复劳动压缩掉。</li>
+          <li>多账号团队：需要权限隔离和可追溯的交付流程。</li>
+        </ul>
+      </div>
+      <div class="fit__col fit__col--no">
+        <h3><span aria-hidden="true">×</span>不建议，如果</h3>
+        <ul>
+          <li>想完全无人值守、自动群发。</li>
+          <li>没有公众号 API 权限，也不打算申请认证账号。</li>
+          <li>不愿做任何人工审稿，指望 AI 对内容和合规负全责。</li>
+          <li>只想要一个便宜的聊天框，不需要流程、质量门禁和多账号管理。</li>
+        </ul>
+        <p class="fit__note">平台能力按行业配置：账号档案、选题库、写作风格和配图关键词都可切换。当前完整实测样稿是宠物医疗演示账号，其他行业属设计目标，跨行业完整跑通尚待实测。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section class="section section--band" id="pricing">
+    <div class="section__head">
+      <p class="kicker"><span>10</span>报价</p>
+      <h2>先跑通一篇，再谈采购。</h2>
+      <p class="section__lede">以下为报价锚点，按公众号数量、月篇数和部署方式调整。建议先用试用账号跑一篇完整稿，再用真实质量分和草稿判断。</p>
+    </div>
+
+    <div class="price-grid" >
+      <article class="price">
+        <h3>试用版</h3>
+        <p class="price__num">免费<small>或低价</small></p>
+        <p class="price__desc">1 个公众号，10 篇体验</p>
+        <ul>
+          <li>完整跑通一篇长文</li>
+          <li>质量分与阻塞问题</li>
+          <li>自动配图与草稿箱</li>
+        </ul>
+        <p class="price__fit">适合：先验证效果</p>
+      </article>
+
+      <article class="price">
+        <h3>基础版</h3>
+        <p class="price__num">¥299–399<small>/ 月</small></p>
+        <p class="price__desc">1 个公众号，30 篇 / 月</p>
+        <ul>
+          <li>实时工作流与质量门禁</li>
+          <li>自动配图、封面与排版</li>
+          <li>草稿箱与复盘</li>
+        </ul>
+        <p class="price__fit">适合：单店、个人运营</p>
+      </article>
+
+      <article class="price price--featured">
+        <span class="price__badge">多账号团队</span>
+        <h3>专业版</h3>
+        <p class="price__num">¥899–1,299<small>/ 月</small></p>
+        <p class="price__desc">3 个公众号，100 篇 / 月，多用户</p>
+        <ul>
+          <li>成员 / 管理员权限隔离</li>
+          <li>队列与并行槽位</li>
+          <li>账号归属与工作区切换</li>
+        </ul>
+        <p class="price__fit">适合：代运营、小团队</p>
+      </article>
+
+      <article class="price">
+        <h3>团队版 / 私有部署</h3>
+        <p class="price__num">¥1.5万–3万<small>/ 年起</small></p>
+        <p class="price__desc">10+ 公众号，独立部署，白标</p>
+        <ul>
+          <li>按客户环境独立部署</li>
+          <li>白标与账号体系对接</li>
+          <li>交付与运营支持</li>
+        </ul>
+        <p class="price__fit">适合：连锁品牌、MCN、服务商</p>
+      </article>
+    </div>
+
+    <p class="pricing__note">以上为报价锚点，不是最终售价；模型成本、服务器成本和交付服务都会影响价格。平台不承诺阅读量、涨粉或成交。</p>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq">
+    <div class="section__head section__head--center">
+      <p class="kicker"><span>11</span>常见问题</p>
+      <h2>你可能想先问清楚的事。</h2>
+    </div>
+
+    <div class="faq" >
+      <details>
+        <summary>AI 写出来会不会很假？<span class="faq__icon" aria-hidden="true"></span></summary>
+        <p>平台有自检和去 AI 味环节，改写只删改、不新增事实。但最终仍需要人审稿：它负责把初稿和重复劳动做完，不替代编辑判断。</p>
+      </details>
+      <details>
+        <summary>会不会导致封号？<span class="faq__icon" aria-hidden="true"></span></summary>
+        <p>平台只写公众号草稿，不群发、不绕过平台规则；内容需要运营者确认后再发布。合规责任仍由发布方承担。</p>
+      </details>
+      <details>
+        <summary>没有公众号 API 权限能用吗？<span class="faq__icon" aria-hidden="true"></span></summary>
+        <p>核心交付是公众号草稿，需要公众号的 AppID / AppSecret 和相应接口权限。平台会在新增账号时先验证凭证，再允许任务进入。</p>
+      </details>
+      <details>
+        <summary>图片有版权吗？<span class="faq__icon" aria-hidden="true"></span></summary>
+        <p>默认使用 Pixabay、Unsplash、Pexels 的图库图片，并在正文写入作者和图库署名；也可以上传自己的照片。具体使用仍需遵守各图库许可。</p>
+      </details>
+      <details>
+        <summary>能不能一键群发？<span class="faq__icon" aria-hidden="true"></span></summary>
+        <p>不能。平台刻意只做到草稿，发布权留给人。这对正式账号和团队交付更可控。</p>
+      </details>
+      <details>
+        <summary>和普通 AI 写作工具的区别？<span class="faq__icon" aria-hidden="true"></span></summary>
+        <p>普通工具交付一段文本；内容工作台交付一条从选题到公众号草稿的完整流水线，带质量门禁、实时进度、多账号和队列。</p>
+      </details>
+      <details>
+        <summary>多个公众号会不会串号？<span class="faq__icon" aria-hidden="true"></span></summary>
+        <p>每个公众号有独立凭证、内容档案和默认垂类；任务必须属于当前用户名下的账号，写入草稿前再次校验归属。管理员看全部，成员只看自己名下。</p>
+      </details>
+      <details>
+        <summary>数据安全吗？<span class="faq__icon" aria-hidden="true"></span></summary>
+        <p>支持多用户与账号归属隔离；管理员可以看全部账号和任务，成员只看自己名下内容。私有部署可按客户要求单独部署。</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section class="cta" id="start">
+    <p class="kicker kicker--light kicker--center"><span>12</span>开始</p>
+    <h2>把重复劳动交给流水线，<br>把判断留给人。</h2>
+    <p>一条稿子从选题跑到草稿箱，你只需要定方向、审稿、点发布。</p>
+    <div class="cta__actions">
+      <a class="btn btn--light" href="#flow">看完整流程</a>
+      <a class="btn btn--outline-light" href="#gallery">查看界面</a>
+    </div>
+    <p class="cta__note">只写草稿，不群发 · 自动配图带署名 · 质量分是内部参考，不是平台担保</p>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer__grid">
+    <div class="footer__brand">
+      <a class="brand" href="#top" aria-label="回到顶部">
+        <span class="brand__mark" aria-hidden="true">内</span>
+        <span class="brand__text"><strong>内容工作台</strong><small>公众号内容生产平台</small></span>
+      </a>
+      <p>把公众号内容生产，从「一个人来回切窗口」，变成一条从选题到草稿的可视化流水线。</p>
+    </div>
+    <nav class="footer__nav" aria-label="页脚导航">
+      <h3>了解产品</h3>
+      <a href="#problem">要解决的问题</a>
+      <a href="#flow">八个生产阶段</a>
+      <a href="#quality">质量与合规</a>
+      <a href="#ability">能力清单</a>
+    </nav>
+    <nav class="footer__nav" aria-label="更多链接">
+      <h3>进一步</h3>
+      <a href="#compare">与写作工具的区别</a>
+      <a href="#fit">适用与不适用</a>
+      <a href="#pricing">报价参考</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+    <div class="footer__meta">
+      <h3>说明</h3>
+      <p>本页面为产品介绍。界面与数据来自演示账号的实测记录，不含真实客户数据；医疗等专业内容需专业人士复核。</p>
+      <p>图库图片按各图库许可使用，正文中带作者与图库署名。</p>
+    </div>
+  </div>
+  <div class="footer__bottom">
+    <span>© 2026 内容工作台</span>
+    <span>从选题到草稿，一条流水线跑完</span>
+  </div>
+</footer>
+
+<dialog class="lightbox" id="lightbox" aria-label="查看大图">
+  <button class="lightbox__close" type="button" aria-label="关闭大图">×</button>
+  <img alt="">
+  <p class="lightbox__caption"></p>
+</dialog>
+
+<script src="app.js" defer></script>
+</body>
+</html>

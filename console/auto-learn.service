@@ -1,0 +1,12 @@
+[Unit]
+Description=Refresh WeChat writing memory from qualified public articles
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/root/content-console
+EnvironmentFile=-/root/content-console/agent-backends.env
+ExecStart=/usr/bin/python3 /root/content-console/auto_learn.py
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7

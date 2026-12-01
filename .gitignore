@@ -1,0 +1,53 @@
+# 改动前的备份、临时脚本，不进版本库
+_backup/
+_scratch/
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 本机拉到本地的归档备份
+console/backups/
+
+# 服务器运行期产物（如果真的放到本地）
+console/providers.json
+console/secrets.json
+console/vibepay.env
+console/agent-backends.env
+console/payathon-upload-token.txt
+console/pixabay-cache.json
+console/cache/
+console/console.db
+console/session.key
+console/data/
+console/logs/
+console/runs/
+console/gemini-image-circuit.json
+console/account-keys.json
+console/metrics.json
+console/topic-consumption.json
+console/secrets/
+
+# 本地构建、演示和历史交付物
+app/build/
+app/dist/
+deliverables/
+deck_assets/
+deck_output/
+.baoyu-skills/
+.deck_build/
+.deck_review/
+.impeccable/
+.punk-ip-assets/
+.taste-skill/
+*.qoder.site
+交付物/
+console/*.png
+
+# 代码渲染视频管线（marketing/video_code）
+marketing/video_code/node_modules/
+marketing/video_code/out/frames/
+marketing/video_code/out/qc*/

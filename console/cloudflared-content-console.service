@@ -1,0 +1,16 @@
+[Unit]
+Description=Cloudflare Tunnel - 内容工作台公网入口
+Documentation=https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/
+After=network-online.target nginx.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/root/content-console/cloudflared-run.sh
+Restart=always
+RestartSec=5
+StandardOutput=append:/root/content-console/cloudflared.log
+StandardError=append:/root/content-console/cloudflared.log
+
+[Install]
+WantedBy=multi-user.target

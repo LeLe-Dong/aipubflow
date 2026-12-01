@@ -1,0 +1,23 @@
+[Unit]
+Description=Content Console (WeChat content pipeline control layer)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/root/content-console
+EnvironmentFile=-/root/content-console/agent-backends.env
+EnvironmentFile=-/root/content-console/vibepay.env
+ExecStart=/root/content-console/.venv/bin/python /root/content-console/app.py
+Restart=always
+RestartSec=3
+
+# 写作 agent 是控制台拉起来的子进程，默认和它同属一个 cgroup。
+# 用 control-group 的话，每次重启控制台都会把正在跑的写作任务一起杀掉，
+# 任务就永远停在 running（10 月 14 号那条卡住的任务就是这么来的）。
+KillMode=process
+
+StandardOutput=append:/root/content-console/console.log
+StandardError=append:/root/content-console/console.log
+
+[Install]
+WantedBy=default.target

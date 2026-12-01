@@ -1,0 +1,9 @@
+[Unit]
+Description=Cloudflare Tunnel 健康检查
+After=cloudflared-content-console.service
+
+[Service]
+Type=oneshot
+ExecStart=/root/content-console/tunnel-healthcheck.sh
+StandardOutput=append:/root/content-console/tunnel-healthcheck.log
+StandardError=append:/root/content-console/tunnel-healthcheck.log
