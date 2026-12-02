@@ -46,6 +46,7 @@ class ImageCountTest(unittest.TestCase):
                 cover / "code-agent-bg.png")
             (cover / "code-agent-cover.json").write_text(json.dumps({
                 "file": "cover/code-agent-bg.png",
+                "heading": "账单",
                 "source_quote": "先拿到分项报价，再核对检查和复诊费用。",
                 "visual_subject": "主人拿着分项账单逐项核对",
                 "why_relevant": "画面直接呈账单核对和复诊费用的关系。",

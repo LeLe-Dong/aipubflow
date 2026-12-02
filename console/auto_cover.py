@@ -654,8 +654,10 @@ def adopt_codex_cover(job_dir: Path, article: Path, history,
         heading, quote, str(manifest.get("visual_subject") or ""),
         str(manifest.get("why_relevant") or ""),
     ])
-    if len((semantic_tokens(related) &
-            semantic_tokens(article.read_text(encoding="utf-8", errors="replace"))) < 2):
+    if len(
+        semantic_tokens(related)
+        & semantic_tokens(article.read_text(encoding="utf-8", errors="replace"))
+    ) < 2:
         return None, {"error": "Codex 封面与文章主题关联不足"}
     try:
         blob = path.read_bytes()
