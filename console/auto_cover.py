@@ -188,13 +188,18 @@ def cover_query(title: str, lead: str, article: Path, vertical: str = "pet") -> 
     q = _model_query(title, lead)
     if q:
         return q
-    # 只在确实能判断为宠物主题时使用旧关键词表，避免非宠物文章被搜成宠物图。
     text = title + " " + lead
-    if any(k in text for k in ("宠物", "猫", "狗", "犬", "兽医", "驱虫", "绝育")):
-        q = app.suggest_image_query(title, app.article_headings(article),
-                                    vertical=vertical)
-        if q and q != "pet cat dog":
-            return q
+    q = app.suggest_image_query(title, app.article_headings(article),
+                                vertical=vertical)
+    generic = {
+        "pet care", "education learning", "local city business",
+        "healthcare medical", "consumer retail", "technology office",
+        "shanghai daily life storefront", "business daily life",
+    }
+    if q and q not in generic:
+        return q
+    if vertical == "pet" and any(
+            k in text for k in ("宠物", "猫", "狗", "犬", "兽医", "驱虫", "绝育")):
         return q or ""
     return ""
 

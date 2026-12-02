@@ -42,7 +42,8 @@ if [ "${1:-}" = "--server" ]; then
     "$SRC/dm-sans-regular.ttf" "$SRC/public_pages.py" \
     "$SRC/auth.py" "$SRC/billing.py" "$SRC/requirements.txt" \
     "$SRC/vibepay.env.example" "$SRC/BILLING.md" \
-    "$SRC/topic_bank.json" "$SRC/smoke_test.py" "$SRC/research.py" \
+    "$SRC/topic_bank.json" "$SRC/topic_bank_shanghai_benefits.json" \
+    "$SRC/smoke_test.py" "$SRC/research.py" \
     "$SRC/auto_images.py" "$SRC/auto_cover.py" "$SRC/auto_growth.py" \
     "$SRC/review_article.py" "$SRC/learn_style.py" "$SRC/browser_images.js" \
     "$SRC/EDITORIAL_STYLE.md" "$SRC/style_audit.py" \
@@ -60,6 +61,7 @@ if [ "${1:-}" = "--server" ]; then
     "$SRC/test_billing.py" "$SRC/test_schedules.py" \
     "$SRC/test_agent_runner.py" "$SRC/test_agent_shadow.py" \
     "$SRC/test_writing_modes.py" "$SRC/test_style_coach.py" \
+    "$SRC/test_shanghai_benefits.py" \
     "$SRC/test_code_illustrator.py" \
     "$SRC/agent_shadow.py" "$SRC/auto_learn.py" \
     "${SSH_USER}@${HOST}:/root/content-console/"

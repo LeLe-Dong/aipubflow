@@ -1498,6 +1498,68 @@ VERTICALS = {
             ("外卖满减看着便宜，商家怎么算账", "菜品定价、平台抽佣、配送和退款损耗"),
         ],
     },
+    "shanghai_benefits": {
+        "label": "上海生活福利",
+        "scope": "上海消费券 / 商场门店 / 餐饮团购 / 商超便利 / 文旅公共 / 交通出行 / 亲子社区",
+        "audience": "在上海生活、通勤、消费和带娃的上班族、年轻家庭与社区家庭",
+        "categories": [
+            "消费券与补贴", "商场门店", "餐饮团购", "商超便利",
+            "文旅公共", "交通出行", "亲子社区",
+        ],
+        "seeds": [
+            ("上海本周还能领的消费券，先核对这四件事",
+             "官方公告、领取入口、适用门店、有效期和次数限制"),
+            ("上海以旧换新补贴，哪些商品能领怎么用",
+             "补贴目录、资格券、参与商户、最终售价和核销时间"),
+            ("同一家店在多个平台的套餐，最后实付差多少",
+             "美团、点评、抖音、支付宝或商家小程序的同规格价格与附加条件"),
+            ("商场会员日优惠叠加实测，哪些能一起用",
+             "会员权益、满减、停车、积分和券面不可叠加规则"),
+            ("9.9元套餐到店后的真实账单，多收了什么",
+             "茶位、服务费、低消、节假日加价和退款门槛"),
+            ("上海超市晚市和会员价，什么时候买更划算",
+             "标价、会员价、临期折扣、称重差异和门店执行口径"),
+            ("两个人100元以内的上海周末路线",
+             "交通、餐饮、展馆和预约成本，逐项核实最终支出"),
+            ("上海免费和低价公共文化场馆怎么预约",
+             "场馆公告、开放时间、预约入口、取消规则和适用人群"),
+            ("本月即将到期的上海优惠，哪些还来得及用",
+             "有效期、剩余名额、核销门店、退款和延期规则"),
+            ("上海停车、充电和打车优惠，先看适用条件",
+             "区域、时段、新老用户、支付方式和优惠封顶"),
+            ("老人助餐和社区福利，资格与流程怎么查",
+             "官方渠道、适用对象、办理材料、补贴方式和有效期"),
+            ("新店开业优惠核查，排队时间和替代门店",
+             "活动期限、每日名额、排队成本、同商圈替代和真实折扣"),
+        ],
+        "topic_angles": [
+            ("{category}本周还能领什么，门槛和截止时间怎么查",
+             "官方活动页、适用资格、领取次数、有效期和核销门店"),
+            ("同一家店的{category}，不同平台最后实付差多少",
+             "统一商品规格后比较券前价、券后价、附加费和会员限制"),
+            ("{category}优惠为什么到店用不了，先看这几条限制",
+             "预约、时段、节假日、门店名单、最低消费和叠加规则"),
+            ("{category}优惠能不能叠加，结账前要确认什么",
+             "平台券、商家券、会员价、支付立减和积分抵扣的互斥关系"),
+            ("上海{category}最近发生了什么变化",
+             "从政府公告、平台规则或门店活动变化追踪到普通人的实际影响"),
+            ("从一份官方公告看{category}的真实资格和流程",
+             "以原文条款、申领入口、材料要求和办理时间为证据"),
+            ("{category}里哪些折扣只是原价游戏",
+             "历史价格、同款规格、替代商品和真实到手价"),
+            ("{category}适合谁、不适合谁，别只看券面金额",
+             "适用人群、使用频率、交通成本和实际节省金额"),
+        ],
+        "writer_rules": (
+            " 写上海生活福利时，每条优惠必须写清信息来源、最后核验时间、"
+            "有效期、适用区域或门店、领取资格、使用门槛、是否可叠加和实际到手价。"
+            "上海市政府、区政府、委办局、随申办、活动主办方或商家官方页面优先；"
+            "论坛、社群、线报站和用户投稿只能作为发现线索，不能单独证明优惠有效。"
+            "没有核验来源、条件不清或已经过期的优惠不得写成当前可用。"
+            "不要写“人人都能领”“全网最低”“保证省钱”等无法证明的结论。"
+            "商业推广链接必须在文中明确披露。"
+        ),
+    },
     "health": {
         "label": "医疗健康",
         "scope": "体检 / 慢病管理 / 就医流程 / 健康消费 / 用药 / 公共卫生",
@@ -1591,8 +1653,9 @@ def vertical_angles(vertical: str) -> list:
     """垂类的可选类目 × 题型，组成可继续消耗的选题起点。"""
     info = vertical_info(vertical)
     out = []
+    angles = info.get("topic_angles") or TOPIC_ANGLES
     for category in info.get("categories") or []:
-        for title_tpl, focus in TOPIC_ANGLES:
+        for title_tpl, focus in angles:
             out.append({
                 "title": title_tpl.format(category=category),
                 "note": "围绕「%s」写作：%s。要补公开数据、规则或价格证据。" % (category, focus),
@@ -1707,6 +1770,15 @@ VERTICAL_IMAGE_KEYWORDS = {
         (("团购", "消费", "客流"), "local shopping"),
         (("小店", "租金", "经营"), "small business owner"),
     ],
+    "shanghai_benefits": [
+        (("消费券", "补贴", "以旧换新", "资格", "领取"), "shanghai government notice document"),
+        (("商场", "门店", "会员日", "专柜"), "shanghai shopping mall storefront"),
+        (("餐厅", "餐饮", "咖啡", "奶茶", "套餐"), "restaurant meal receipt table"),
+        (("超市", "卖场", "临期", "会员价"), "supermarket price shelf receipt"),
+        (("博物馆", "展览", "美术馆", "公园", "演出"), "shanghai museum exhibition entrance"),
+        (("地铁", "公交", "停车", "充电", "打车"), "shanghai public transport street"),
+        (("亲子", "儿童", "社区", "老人", "助餐"), "community family public service"),
+    ],
     "health": [
         (("体检", "筛查", "套餐", "项目"), "medical health checkup"),
         (("假阳性", "误报", "复查", "异常"), "medical test results"),
@@ -1739,6 +1811,18 @@ VERTICAL_IMAGE_KEYWORDS = {
 }
 
 VERTICAL_SECTION_IMAGE_KEYWORDS = {
+    "shanghai_benefits": [
+        (("领取", "资格", "门槛", "名额", "公告", "入口"), "official notice document desk"),
+        (("有效期", "截止", "到期", "时间"), "calendar deadline reminder"),
+        (("实付", "叠加", "原价", "差价", "账单", "服务费"), "shopping receipt calculator"),
+        (("门店", "地址", "商场", "专柜"), "shanghai shopping mall storefront"),
+        (("餐厅", "餐饮", "套餐", "堂食"), "restaurant table receipt"),
+        (("超市", "会员价", "晚市", "临期"), "supermarket shelf price tag"),
+        (("博物馆", "展览", "美术馆", "预约"), "museum exhibition entrance"),
+        (("地铁", "公交", "停车", "充电", "打车"), "shanghai public transport"),
+        (("亲子", "儿童", "老人", "社区", "助餐"), "community family public service"),
+        (("退款", "核销", "客服", "投诉"), "customer service counter"),
+    ],
     "health": [
         (("假阳性", "误报", "复查", "异常"), "medical test results"),
         (("账单", "费用", "成本", "价格", "花钱"), "medical bill cost"),
@@ -1800,6 +1884,12 @@ GENERIC_SECTION_QUERY_POOLS = {
               "city street shops", "shop inventory",
               "cafe customer service", "delivery worker street",
               "market price board", "small business receipt"],
+    "shanghai_benefits": [
+        "shanghai street storefront", "shopping mall directory",
+        "restaurant receipt table", "supermarket price shelf",
+        "museum exhibition entrance", "shanghai metro station",
+        "official notice document desk", "community service center",
+    ],
     "consumer": ["retail product shelf", "shopping receipt calculator",
                  "store customer service", "product package detail",
                  "online shopping laptop", "price comparison note",
@@ -2731,6 +2821,7 @@ def suggest_image_query(topic: str, headings: list, vertical: str = "pet") -> st
         "pet": "pet care", "education": "education learning",
         "local": "local city business", "health": "healthcare medical",
         "consumer": "consumer retail", "tech": "technology office",
+        "shanghai_benefits": "shanghai daily life storefront",
         "general": "business daily life",
     }.get(vertical, "business daily life")
 
@@ -2750,6 +2841,7 @@ def suggest_section_query(topic: str, heading: str, body: str,
     generic = {
         "pet care", "education learning", "local city business",
         "healthcare medical", "consumer retail", "technology office",
+        "shanghai daily life storefront",
         "business daily life",
     }
     # 标题没有具体命中时，把正文交给垂类关键词和视觉模型继续收窄。
@@ -4038,6 +4130,7 @@ def apply_vertical_profile(profile: dict, label: str, audience: str, vertical: s
             " 涉及诊疗、用药或检查结论时，必须说明个体差异与就医边界，"
             "不能替代医生诊断，也不推荐具体机构。"
         )
+    profile["writer_instructions"] += info.get("writer_rules") or ""
     profile["voice"] = {
         "tone": "grounded-practical",
         "emotion_level": "low-to-medium",
@@ -4558,7 +4651,9 @@ def topic_goal(title: str, category: str = "") -> str:
     """按搜索意图粗分内容目标，供全自动策略和复盘使用。"""
     text = "%s %s" % (title or "", category or "")
     if any(x in text for x in ("多少钱", "价格", "费用", "成本", "报销", "免费",
-                               "随访", "体检", "医保", "值不值", "怎么选", "先买")):
+                               "随访", "体检", "医保", "值不值", "怎么选", "先买",
+                               "优惠", "消费券", "补贴", "折扣", "满减", "以旧换新",
+                               "停车", "充电")):
         return "search"
     if any(x in text for x in ("为什么", "变化", "争议", "误区", "真相", "冲突", "背后")):
         return "share"
@@ -4575,14 +4670,26 @@ def build_topic_card(account: str, vertical: str, title: str, brief: str,
                    title)
     goal = topic_goal(title, category)
     goal_label = {"search": "搜索获取", "share": "分享传播", "trust": "信任建设"}[goal]
+    evidence_targets = ["权威公开条款或指南", "可核验价格或公开数据", "适用边界与例外"]
+    why_now = "先核实近期公开规则、价格或数据变化；若没有时效变化，按长期问题写，不假装热点。"
+    information_gain = "至少提供一组公开依据，并把规则、价格或流程整理成可执行的判断顺序。"
+    if vertical == "shanghai_benefits":
+        evidence_targets = [
+            "上海官方活动公告或办理入口",
+            "平台或商家活动页、适用门店与使用规则",
+            "最后核验时间、有效期和实际到手价",
+            "不可叠加、预约、名额和用户资格限制",
+        ]
+        why_now = "优惠有明确时效，必须核对当前仍可领取、购买和核销。"
+        information_gain = "把来源、资格、门槛、到期时间和最终实付整理成可直接使用的判断顺序。"
     return {
         "goal": goal,
         "goal_label": goal_label,
         "audience": audience_for_vertical(account, vertical),
         "problem": problem[:160],
-        "why_now": "先核实近期公开规则、价格或数据变化；若没有时效变化，按长期问题写，不假装热点。",
-        "information_gain": "至少提供一组公开依据，并把规则、价格或流程整理成可执行的判断顺序。",
-        "evidence_targets": ["权威公开条款或指南", "可核验价格或公开数据", "适用边界与例外"],
+        "why_now": why_now,
+        "information_gain": information_gain,
+        "evidence_targets": evidence_targets,
         "title_strategy": "具体对象 + 明确变化/代价 + 可兑现的阅读理由",
         "source": source or "平台补全",
     }
@@ -4690,15 +4797,17 @@ def auto_topic(account: str = "a", exclude=None, consume: bool = True, uid: str 
                     category=it.get("category") or "", source="候选池")}
 
     candidates = []
-    bank = []
-    if vertical == "pet":
-        bank = (read_json(TOPIC_BANK) or {}).get("topics") or []
-        for t in bank:
-            candidates.append({
-                "title": t.get("title") or "",
-                "brief": t.get("brief") or starter_brief(t.get("title") or ""),
-                "source": "题库 · %s" % (t.get("category") or ""),
-            })
+    bank_path = {
+        "pet": TOPIC_BANK,
+        "shanghai_benefits": HERE / "topic_bank_shanghai_benefits.json",
+    }.get(vertical)
+    bank = (read_json(bank_path) or {}).get("topics") or [] if bank_path else []
+    for t in bank:
+        candidates.append({
+            "title": t.get("title") or "",
+            "brief": t.get("brief") or starter_brief(t.get("title") or ""),
+            "source": "题库 · %s" % (t.get("category") or ""),
+        })
     candidates.extend(vertical_topic_candidates(vertical))
     eligible, seen = [], set()
     for t in candidates:
@@ -4776,6 +4885,7 @@ def model_topics_fast(account: str, vertical: str, exclude=None, count: int = 10
     prompt = (
         "你是「%s」的公众号内容策划。生成 %d 个可直接执行的候选选题。\n"
         "账号定位：%s\n垂类：%s\n选题范围：%s\n"
+        "本垂类资料规则：%s\n"
         "近期已写题目：%s\n"
         "每个题必须能用公开数据、公开条款或公开价格核验，不能编造案例；"
         "标题不超过 32 字，大白话，不用震惊体、连续反问或「不是 A 而是 B」句式。"
@@ -4791,6 +4901,7 @@ def model_topics_fast(account: str, vertical: str, exclude=None, count: int = 10
            audience_for_vertical(account, vertical),
            info["label"],
            " / ".join(info.get("categories") or []),
+           info.get("writer_rules") or "所有关键事实必须能由公开资料核验。",
            "、".join(written) or "（还没有）")
     )
     body = json.dumps({
