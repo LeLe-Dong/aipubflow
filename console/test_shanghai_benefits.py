@@ -78,6 +78,18 @@ class ShanghaiBenefitsVerticalTest(unittest.TestCase):
         self.assertEqual(norm["writing_mode"], "brief")
         self.assertEqual(norm["style"]["band"], "brief")
 
+    def test_shanghai_mode_cannot_be_overridden_to_longform(self):
+        norm = app.normalize_job({
+            "account": "a",
+            "vertical": "shanghai_benefits",
+            "topic": "上海本周还能领哪些消费券",
+            "brief": "核对领取入口、资格、有效期、适用门店和实际到手价。",
+            "lane": "brief",
+            "writing_mode": "detailed",
+        })
+        self.assertEqual(norm["writing_mode"], "brief")
+        self.assertEqual(norm["style"]["band"], "brief")
+
 
 if __name__ == "__main__":
     unittest.main()

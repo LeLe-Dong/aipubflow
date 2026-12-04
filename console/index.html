@@ -982,7 +982,8 @@
                   <option value="">自动（按近期轮换）</option></select></div>
               <div class="strow"><span class="stlb">模式</span>
                 <div class="seg small" id="modeSeg">
-                  <button type="button" data-mode="concise" class="on">精简</button>
+                  <button type="button" data-mode="brief" class="on">超短</button>
+                  <button type="button" data-mode="concise">精简</button>
                   <button type="button" data-mode="detailed">详细</button>
                 </div>
               </div>
@@ -1023,6 +1024,7 @@
           </select></label>
         <label>内容模式
           <select id="autoMode">
+            <option value="brief">超短 · 2—3 节 · 500—1000 字</option>
             <option value="concise">精简 · 3 节 · 2500—3300 字</option>
             <option value="detailed">详细 · 4—5 节 · 4200—5000 字</option>
           </select></label>
@@ -3179,6 +3181,13 @@ let SCHEDULES = [], SCHED_ACCOUNTS = [], SCHED_VERTICALS = [], SCHED_STYLES = nu
 let SCHED_EDIT_ID = "";
 let SCHED_POLL_TIMER = null;
 
+function applyScheduleVerticalMode(){
+  const id = $("#sVertical") ? $("#sVertical").value : "";
+  const v = (SCHED_VERTICALS||[]).find(x=>x.id===id) || {};
+  const mode = v.forced_writing_mode || v.default_writing_mode;
+  if(mode && $("#sWritingMode")) $("#sWritingMode").value = mode;
+}
+
 function scheduleWhen(it){
   if(!it.enabled) return "已暂停";
   if(it.mode === "daily") return `每天 ${it.daily_time}`;
@@ -3214,7 +3223,7 @@ async function viewSchedules(){
         <div class="ameta">
           <span>${esc(scheduleWhen(it))}</span>
           <span>· ${esc(it.topic_mode==="model"?"AI 生成选题":"随机选题")}</span>
-          <span>· ${esc(it.writing_mode==="detailed"?"详细模式":"精简模式")}</span>
+          <span>· ${esc(it.writing_mode==="detailed"?"详细模式":it.writing_mode==="brief"?"超短模式":"精简模式")}</span>
           <span>· ${it.auto_push?"自动推草稿箱":"等人工推送"}</span>
         </div>
         <div class="ameta">
@@ -3270,6 +3279,7 @@ async function viewSchedules(){
             <label>文章结构<select id="sStructure"><option value="">自动轮换</option></select></label>
             <label>内容模式
               <select id="sWritingMode">
+                <option value="brief">超短 · 2—3 节 · 500—1000 字</option>
                 <option value="concise">精简 · 3 节</option>
                 <option value="detailed">详细 · 4—5 节</option>
               </select></label>
@@ -3317,6 +3327,7 @@ async function viewSchedules(){
     $("#sWritingMode").value = selected.writing_mode ||
       (selected.style||{}).mode ||
       ((selected.style||{}).band === "long" ? "detailed" : "concise");
+    applyScheduleVerticalMode();
     $("#sTheme").value = (selected.style||{}).theme || "";
     $("#sAutoPush").checked = selected.auto_push !== false;
     $("#sEnabled").checked = selected.enabled !== false;
@@ -3335,7 +3346,9 @@ async function viewSchedules(){
   $("#sAccount").onchange = ()=>{
     const a = SCHED_ACCOUNTS.find(x=>x.id===$("#sAccount").value);
     if(a && a.vertical) $("#sVertical").value = a.vertical;
+    applyScheduleVerticalMode();
   };
+  $("#sVertical").onchange = applyScheduleVerticalMode;
   $("#scheduleSave").onclick = async ()=>{
     const b = $("#scheduleSave");
     b.disabled=true; b.textContent="保存中…";
@@ -3912,6 +3925,7 @@ addEventListener("keydown", event=>{
 let LANE = "auto";
 const DRAFT_KEY = "console.draft.v1";
 let STYLES = null, SPICK = {structure:"", band:"", theme:"", mode:"concise"};
+const BAND_FOR_MODE = {brief:"brief", concise:"short", detailed:"long"};
 
 /* 风格选择：结构/篇幅/排版，取值都来自流水线自己的枚举 */
 async function loadStyles(){
@@ -3947,7 +3961,7 @@ function fillStyles(sel, box){
       b.onclick = ()=>{
         document.querySelectorAll("#modeSeg button").forEach(x=>x.classList.toggle("on", x===b));
         SPICK.mode = b.dataset.mode || "concise";
-        SPICK.band = SPICK.mode === "detailed" ? "long" : "short";
+        SPICK.band = BAND_FOR_MODE[SPICK.mode] || "short";
         updateStyleHint(); saveDraft();
       };
     });
@@ -3978,7 +3992,18 @@ function syncVerticalFromAccount(force){
   const sel = $("#fVertical"), a = currentAccount();
   if(!sel || !a) return;
   if(force || !sel.value) sel.value = a.vertical || "pet";
+  applyVerticalModeDefault(sel.value);
   updateVerticalHint();
+}
+
+function applyVerticalModeDefault(verticalId){
+  const v = (VERTICALS_CACHE||[]).find(x=>x.id===verticalId);
+  const mode = v && v.default_writing_mode;
+  if(!mode || !BAND_FOR_MODE[mode]) return;
+  SPICK.mode = mode;
+  SPICK.band = BAND_FOR_MODE[mode];
+  document.querySelectorAll("#modeSeg button").forEach(x=>
+    x.classList.toggle("on", (x.dataset.mode||"concise") === mode));
 }
 
 function updateVerticalHint(){
@@ -4101,7 +4126,7 @@ function loadDraft(){
       if(!SPICK.mode){
         SPICK.mode = SPICK.band === "long" ? "detailed" : "concise";
       }
-      SPICK.band = SPICK.mode === "detailed" ? "long" : "short";
+      SPICK.band = BAND_FOR_MODE[SPICK.mode] || "short";
       const sel = $("#fStructure");
       if(sel) sel.value = SPICK.structure || "";
       document.querySelectorAll("#modeSeg button").forEach(x=>
@@ -4155,7 +4180,9 @@ $("#fAccount").addEventListener("change", ()=>{
   saveDraft();
 });
 $("#fVertical").addEventListener("change", ()=>{
+  applyVerticalModeDefault($("#fVertical").value);
   updateVerticalHint();
+  updateStyleHint();
   saveDraft();
 });
 if($("#fAutoPush")) $("#fAutoPush").addEventListener("change", saveDraft);
@@ -4213,6 +4240,7 @@ async function openAutoStrategy(){
     ACCOUNTS_CACHE = ad.items || [];
     if(!ACCOUNTS_CACHE.length){ toast("你名下还没有公众号，先去「公众号」页添加一个"); return; }
     const verticals = vd.items || [];
+    VERTICALS_CACHE = verticals;
     let pref = {};
     try{ pref = JSON.parse(localStorage.getItem(AUTO_PREF_KEY)||"{}"); }catch(_){}
     const account = ACCOUNTS_CACHE.find(a=>a.id===pref.account)
@@ -4231,7 +4259,11 @@ async function openAutoStrategy(){
       + (STYLES.themes||[]).map(t=>`<option value="${esc(t.id)}">${esc(t.label)}${t.formal?"（正式报道）":""}</option>`).join("");
     $("#autoTopicMode").value = pref.topicMode === "model" ? "model" : "random";
     $("#autoStructure").value = pref.structure || "";
-    $("#autoMode").value = pref.mode === "detailed" ? "detailed" : "concise";
+    const autoVertical = verticals.find(v=>v.id===$("#autoVertical").value) || {};
+    const autoMode = autoVertical.forced_writing_mode
+      || autoVertical.default_writing_mode
+      || (["brief","concise","detailed"].includes(pref.mode) ? pref.mode : "concise");
+    $("#autoMode").value = autoMode;
     $("#autoTheme").value = pref.theme || "";
     $("#autoDraftPush").checked = pref.autoPush !== false;
     updateAutoStrategyHint();
@@ -4250,10 +4282,20 @@ $("#autoMask").addEventListener("click", e=>{
 $("#autoAccount").addEventListener("change", ()=>{
   const a = ACCOUNTS_CACHE.find(x=>x.id===$("#autoAccount").value);
   if(a && a.vertical) $("#autoVertical").value = a.vertical;
+  applyAutoVerticalMode();
   updateAutoStrategyHint(); saveAutoStrategy();
 });
+function applyAutoVerticalMode(){
+  const id = $("#autoVertical") ? $("#autoVertical").value : "";
+  const v = (VERTICALS_CACHE||[]).find(x=>x.id===id) || {};
+  const mode = v.forced_writing_mode || v.default_writing_mode;
+  if(mode && $("#autoMode")) $("#autoMode").value = mode;
+}
 ["#autoVertical","#autoTopicMode","#autoStructure","#autoMode","#autoTheme","#autoDraftPush"]
-  .forEach(s=>$(s).addEventListener("change", ()=>{ updateAutoStrategyHint(); saveAutoStrategy(); }));
+  .forEach(s=>$(s).addEventListener("change", ()=>{
+    if(s === "#autoVertical") applyAutoVerticalMode();
+    updateAutoStrategyHint(); saveAutoStrategy();
+  }));
 
 $("#startAuto").onclick = async ()=>{
   const b = $("#startAuto");

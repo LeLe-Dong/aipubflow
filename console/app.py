@@ -1517,6 +1517,7 @@ VERTICALS = {
         "scope": "上海消费券 / 商场门店 / 餐饮团购 / 商超便利 / 文旅公共 / 交通出行 / 亲子社区",
         "audience": "在上海生活、通勤、消费和带娃的上班族、年轻家庭与社区家庭",
         "default_writing_mode": "brief",
+        "forced_writing_mode": "brief",
         "default_illustration_style": "editorial",
         "categories": [
             "消费券与补贴", "商场门店", "餐饮团购", "商超便利",
@@ -5774,6 +5775,9 @@ def normalize_job(payload: dict) -> dict:
     if band and band not in bands:
         band = ""
     requested_mode = (payload.get("writing_mode") or style.get("mode") or "").strip()
+    forced_mode = vertical_info(vertical).get("forced_writing_mode")
+    if forced_mode in WRITING_MODES:
+        requested_mode = forced_mode
     if requested_mode:
         if requested_mode not in WRITING_MODES:
             return {"error": "不支持的内容模式：%s" % requested_mode[:20]}
@@ -7420,6 +7424,8 @@ class Handler(BaseHTTPRequestHandler):
             self._json({
                 "items": [{"id": key, "label": value["label"],
                            "scope": value["scope"], "audience": value["audience"],
+                           "default_writing_mode": value.get("default_writing_mode") or "",
+                           "forced_writing_mode": value.get("forced_writing_mode") or "",
                            "categories": value.get("categories") or []}
                           for key, value in VERTICALS.items()]
             })
