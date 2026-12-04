@@ -14,7 +14,7 @@ class ShanghaiBenefitsVerticalTest(unittest.TestCase):
         info = app.vertical_info("shanghai_benefits")
         self.assertEqual(info["label"], "上海生活福利")
         self.assertIn("上海消费券", info["scope"])
-        self.assertEqual(info["default_writing_mode"], "concise")
+        self.assertEqual(info["default_writing_mode"], "brief")
         self.assertEqual(info["default_illustration_style"], "editorial")
         self.assertGreaterEqual(len(info["categories"]), 6)
         self.assertGreaterEqual(len(info["seeds"]), 10)
@@ -75,8 +75,8 @@ class ShanghaiBenefitsVerticalTest(unittest.TestCase):
             "brief": "核对领取入口、资格、有效期、适用门店和实际到手价。",
             "lane": "brief",
         })
-        self.assertEqual(norm["writing_mode"], "concise")
-        self.assertEqual(norm["style"]["band"], "short")
+        self.assertEqual(norm["writing_mode"], "brief")
+        self.assertEqual(norm["style"]["band"], "brief")
 
 
 if __name__ == "__main__":

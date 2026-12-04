@@ -12,6 +12,7 @@ class WritingModeTest(unittest.TestCase):
     def payload(self, **extra):
         value = {
             "account": "a",
+            "vertical": "pet",
             "topic": "猫狗看病先核对哪些费用",
             "brief": "从挂号、检查、麻醉和复诊四个环节说明账单构成与适用边界。",
             "lane": "brief",
@@ -29,6 +30,13 @@ class WritingModeTest(unittest.TestCase):
         norm = app.normalize_job(self.payload(writing_mode="detailed"))
         self.assertEqual(norm["writing_mode"], "detailed")
         self.assertEqual(norm["style"]["band"], "long")
+
+    def test_brief_mode_uses_500_to_1000_band(self):
+        norm = app.normalize_job(self.payload(writing_mode="brief"))
+        self.assertEqual(norm["writing_mode"], "brief")
+        self.assertEqual(norm["style"]["band"], "brief")
+        self.assertEqual(app.WRITING_MODES["brief"]["heading_count"], 2)
+        self.assertIn("500—1000 字", app.WRITING_MODES["brief"]["desc"])
 
     def test_invalid_mode_is_rejected(self):
         norm = app.normalize_job(self.payload(writing_mode="xl"))

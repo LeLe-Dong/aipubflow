@@ -1414,12 +1414,26 @@ STYLE_STRUCTURES = [
 ]
 
 STYLE_BANDS = [
+    ("brief", "超短", "500—1000 字（短图文福利清单）"),
     ("short", "短", "2500—3300 字（快评、单事件）"),
     ("mid", "中", "3300—4200 字（默认档）"),
     ("long", "长", "4200—5000 字（机制、产业、对比多）"),
 ]
 
 WRITING_MODES = {
+    "brief": {
+        "label": "超短",
+        "band": "brief",
+        "heading_count": 2,
+        "desc": "2—3 个核心小节，500—1000 字，用图片、来源链接和条目承载信息",
+        "rules": (
+            "超短模式：围绕一个明确主题写 2—3 个 ## 小节，正文控制在 500—1000 字。"
+            "开头 80—120 字直接给出最有用的金额、场景、门店、区域或截止时间。"
+            "每个条目先写利益，再写资格、门槛、有效期和来源链接；一项事实只写一次。"
+            "优先使用图片、插画、账单、券面、入口路径和短清单，删掉行业背景、"
+            "方法论、写作提示和机械总结。不要为了达到字数补空话。"
+        ),
+    },
     "concise": {
         "label": "精简",
         "band": "short",
@@ -1502,7 +1516,7 @@ VERTICALS = {
         "label": "上海生活福利",
         "scope": "上海消费券 / 商场门店 / 餐饮团购 / 商超便利 / 文旅公共 / 交通出行 / 亲子社区",
         "audience": "在上海生活、通勤、消费和带娃的上班族、年轻家庭与社区家庭",
-        "default_writing_mode": "concise",
+        "default_writing_mode": "brief",
         "default_illustration_style": "editorial",
         "categories": [
             "消费券与补贴", "商场门店", "餐饮团购", "商超便利",
@@ -5588,7 +5602,7 @@ def writer_prompt_for_job(job_dir: Path, job: dict | None = None) -> str:
     job = job if isinstance(job, dict) else (read_json(job_dir / "job.json") or {})
     writing_mode = job.get("writing_mode") or DEFAULT_WRITING_MODE
     mode_cfg = WRITING_MODES.get(writing_mode, WRITING_MODES[DEFAULT_WRITING_MODE])
-    section_count = "3" if writing_mode == "concise" else "4—5"
+    section_count = str(mode_cfg.get("heading_count") or 3)
     account = re.sub(r"[^a-z0-9_-]+", "",
                      str(job.get("account") or "a").lower()) or "a"
     learning_path = WORK / account / "learning" / "profile.json"
