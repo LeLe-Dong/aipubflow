@@ -5400,13 +5400,20 @@ def scan() -> int:
                 cover_backend = draft.get("cover_backend") or (
                     cover_stage.get("backend") or "").split(";")[0]
                 row = conn.execute(
-                    "SELECT updated_at, body_chars, account, vertical, cover_backend"
+                    "SELECT updated_at, body_chars, state, score, grade, blocking,"
+                    " account, vertical, cover_backend"
                     " FROM runs WHERE run_id=?",
                     (rid,)).fetchone()
                 # 去重要把所有「可能变」的字段都比一遍。只比 updated_at 和字数不够：
                 # 账号归属这类改动不会体现在这两个字段上，改了就永远不刷新。
                 if (row and row["updated_at"] == job.get("updated_at")
                         and row["body_chars"] == body
+                        and row["state"] == state
+                        and str(row["score"] if row["score"] is not None else "")
+                            == str(st.get("quality_score") or "")
+                        and str(row["grade"] or "") == str(st.get("quality_grade") or "")
+                        and str(row["blocking"] if row["blocking"] is not None else "")
+                            == str(st.get("quality_blocking_count") or "")
                         and row["account"] == job.get("account")
                         and row["vertical"] == (job.get("vertical") or valid_vertical(
                             account_vertical(job.get("account") or "")))
