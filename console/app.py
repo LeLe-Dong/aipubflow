@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import base64
+import difflib
 import http.cookiejar
 import html as html_lib
 import json
@@ -68,6 +69,7 @@ DEEPSEEK_ENV = Path("/root/.codex/deepseek.env")
 TOPIC_AI_TIMEOUT = max(8, min(30, int(os.environ.get("TOPIC_AI_TIMEOUT") or "18")))
 TOPIC_AI_CACHE_TTL = 30 * 60
 TOPIC_AI_LOCK = threading.Lock()
+TOPIC_AI_PROMPT_VERSION = 2
 
 SNAPSHOT_FILES = ["job.json", "article.md", "digest.txt", "article.html",
                   "draft-result.json", "user-brief.md", "cover.spec.json",
@@ -4960,6 +4962,62 @@ def topic_ai_cache_file(uid: str) -> Path:
     return user_dir(uid) / "topic-ai-cache.json"
 
 
+TITLE_STYLE_PRESETS = (
+    ("紧迫利益", "具体金额、截止时间或本周机会放在前半句"),
+    ("直接问句", "用一个读者真的会问的问题开头，但不要连续反问"),
+    ("账单计算", "用一份账单、预算或到手价作为标题核心"),
+    ("同店比价", "同一门店或同类商品跨平台、跨渠道比较"),
+    ("避坑核查", "指出看起来便宜但实际用不了的条件"),
+    ("场景路线", "从通勤、周末、亲子或社区生活场景进入"),
+    ("规则拆解", "从一条公开规则、资格或流程切入"),
+    ("结果前置", "先给能省多少、能领什么或会错过什么"),
+)
+
+
+def build_topic_plan(categories: list, count: int) -> list:
+    """随机但均衡地分配类目和标题句式，避免整批同一模板。"""
+    groups = [x for x in categories if x] or ["城市生活福利"]
+    target = max(1, min(10, count))
+    rng = random.SystemRandom()
+    plan = []
+    while len(plan) < target:
+        shuffled = list(groups)
+        rng.shuffle(shuffled)
+        plan.extend(shuffled)
+    styles = list(TITLE_STYLE_PRESETS)
+    rng.shuffle(styles)
+    while len(styles) < target:
+        repeat = list(TITLE_STYLE_PRESETS)
+        rng.shuffle(repeat)
+        styles.extend(repeat)
+    return [
+        {"category": category, "style": styles[i][0], "style_hint": styles[i][1]}
+        for i, category in enumerate(plan[:target])
+    ]
+
+
+def topic_title_signature(title: str) -> str:
+    text = norm_topic(title)
+    for prefix in ("上海", "上海人", "本周", "这周", "月底前"):
+        if text.startswith(prefix):
+            text = text[len(prefix):]
+    return text
+
+
+def topic_titles_too_similar(left: str, right: str) -> bool:
+    a, b = topic_title_signature(left), topic_title_signature(right)
+    if not a or not b:
+        return False
+    if a[:6] == b[:6]:
+        return True
+    bigrams_a = {a[i:i + 2] for i in range(max(1, len(a) - 1))}
+    bigrams_b = {b[i:i + 2] for i in range(max(1, len(b) - 1))}
+    union = bigrams_a | bigrams_b
+    jaccard = len(bigrams_a & bigrams_b) / len(union) if union else 0
+    ratio = difflib.SequenceMatcher(None, a, b).ratio()
+    return jaccard >= 0.58 or ratio >= 0.72
+
+
 def model_topics_fast(account: str, vertical: str, exclude=None, count: int = 10) -> list:
     """One direct deepseek-flash request; no Codex CLI or skill bootstrap."""
     key = deepseek_api_key()
@@ -4972,6 +5030,14 @@ def model_topics_fast(account: str, vertical: str, exclude=None, count: int = 10
     written = [str(t.get("topic") or "").strip()
                for t in (hist.get("topics") or []) if t.get("topic")]
     written = written[-36:]
+    requested = max(1, min(10, count))
+    generation_count = min(10, requested + 4)
+    plan = build_topic_plan(info.get("categories") or [], generation_count)
+    plan_text = "\n".join(
+        "%d. 类目=%s；标题风格=%s；要求=%s"
+        % (index, row["category"], row["style"], row["style_hint"])
+        for index, row in enumerate(plan, 1)
+    )
     prompt = (
         "你是「%s」的公众号内容策划。生成 %d 个可直接执行的候选选题。\n"
         "账号定位：%s\n垂类：%s\n选题范围：%s\n"
@@ -4979,29 +5045,35 @@ def model_topics_fast(account: str, vertical: str, exclude=None, count: int = 10
         "本垂类标题规则：%s\n"
         "本垂类呈现规则：%s\n"
         "近期已写题目：%s\n"
+        "本批必须严格按以下类目和标题风格逐项生成，不得擅自换类目：\n%s\n"
         "每个题必须能用公开数据、公开条款或公开价格核验，不能编造案例；"
         "标题不超过 32 字，大白话，不用震惊体、连续反问或「不是 A 而是 B」句式。"
+        "%d 个标题的前 6 个字不得重复，不能都把“上海”“本周”“别错过”放在开头；"
+        "句式和信息顺序必须随指定风格变化。"
         "brief 写 4 条，每条一句话，最后一条给读者可执行的判断标准。"
-        "本批题目的角度必须明显不同。\n"
+        "本批题目的对象、利益、证据和叙事入口必须明显不同。\n"
         '只输出合法 JSON，不要 Markdown，不要解释：'
-        '{"topics":[{"title":"...","brief":"- ...\\n- ...\\n- ...\\n- ...",'
+        '{"topics":[{"title":"...","category":"...","title_style":"...",'
+        '"brief":"- ...\\n- ...\\n- ...\\n- ...",'
         '"topic_card":{"goal":"search|share|trust","audience":"...",'
         '"problem":"...","why_now":"...","information_gain":"...",'
         '"evidence_targets":["..."],"title_strategy":"..."}}]}'
         % (profile.get("label") or account,
-           max(1, min(10, count)),
+           generation_count,
            audience_for_vertical(account, vertical),
            info["label"],
            " / ".join(info.get("categories") or []),
            info.get("writer_rules") or "所有关键事实必须能由公开资料核验。",
            info.get("title_rules") or "标题必须具体、真实、能兑现。",
            info.get("format_rules") or "优先使用短段落、来源链接和必要配图。",
-           "、".join(written) or "（还没有）")
+           "、".join(written) or "（还没有）",
+           plan_text,
+           generation_count)
     )
     body = json.dumps({
         "model": "deepseek-flash",
         "input": prompt,
-        "max_output_tokens": 3600,
+        "max_output_tokens": 5200,
         "reasoning": {"effort": "none"},
         "store": False,
     }, ensure_ascii=False).encode("utf-8")
@@ -5031,7 +5103,8 @@ def model_topics_fast(account: str, vertical: str, exclude=None, count: int = 10
     for title in exclude or []:
         used.add(norm_topic(title))
     out, seen = [], set()
-    for item in data.get("topics") or []:
+    prior_titles = written + [str(x or "").strip() for x in (exclude or [])]
+    for index, item in enumerate(data.get("topics") or []):
         if not isinstance(item, dict):
             continue
         title = str(item.get("title") or "").strip()[:32]
@@ -5041,12 +5114,22 @@ def model_topics_fast(account: str, vertical: str, exclude=None, count: int = 10
             continue
         if normalized in used or normalized in seen:
             continue
+        if any(topic_titles_too_similar(title, old)
+               for old in prior_titles + [x.get("topic") for x in out]):
+            continue
         seen.add(normalized)
+        assigned = plan[index] if index < len(plan) else plan[-1]
+        category = str(item.get("category") or "").strip()
+        if category not in (info.get("categories") or []):
+            category = assigned["category"]
+        title_style = str(item.get("title_style") or "").strip() or assigned["style"]
         card = normalize_topic_card(item.get("topic_card"), account, vertical,
-                                    title, brief, source="AI")
+                                    title, brief, category=category, source="AI")
+        card["title_style"] = title_style
         out.append({"topic": title, "brief": brief, "source": "AI",
-                    "vertical": vertical, "topic_card": card})
-    return out
+                    "vertical": vertical, "category": category,
+                    "title_style": title_style, "topic_card": card})
+    return out[:requested]
 
 
 def model_topics_cached(account: str = "a", vertical: str = "", exclude=None,
@@ -5055,7 +5138,7 @@ def model_topics_cached(account: str = "a", vertical: str = "", exclude=None,
     vertical = valid_vertical(vertical or account_vertical(account))
     count = max(1, min(10, count))
     cache_file = topic_ai_cache_file(uid)
-    bucket_key = account + "::" + vertical
+    bucket_key = "%s::%s::v%d" % (account, vertical, TOPIC_AI_PROMPT_VERSION)
     now = int(time.time())
     with TOPIC_AI_LOCK:
         root = read_json(cache_file) or {}
@@ -5075,26 +5158,34 @@ def model_topics_cached(account: str = "a", vertical: str = "", exclude=None,
 
         extra = list(exclude or []) + [item.get("topic") for item in available]
         fresh = model_topics_fast(account, vertical, exclude=extra, count=count)
-        if not fresh:
-            result = available[:count]
-            seen = set(exclude or []) | {item.get("topic") for item in result}
-            while len(result) < count:
-                fallback = auto_topic(account, exclude=list(seen), consume=False,
-                                      uid=uid, vertical=vertical)
-                title = fallback.get("topic")
-                if fallback.get("error") or not title or title in seen:
-                    break
+        result = fresh[:count]
+        seen = set(exclude or []) | {item.get("topic") for item in result}
+        while len(result) < count:
+            fallback = auto_topic(account, exclude=list(seen), consume=False,
+                                  uid=uid, vertical=vertical)
+            title = fallback.get("topic")
+            if fallback.get("error") or not title or title in seen:
+                break
+            if any(topic_titles_too_similar(title, item.get("topic") or "")
+                   for item in result):
                 seen.add(title)
-                result.append(fallback)
-            return result
+                continue
+            seen.add(title)
+            result.append(fallback)
+        if not result:
+            return []
         root = root if isinstance(root, dict) else {}
-        root[bucket_key] = {"generated_at": now, "items": fresh}
+        root[bucket_key] = {
+            "generated_at": now,
+            "items": result,
+            "prompt_version": TOPIC_AI_PROMPT_VERSION,
+        }
         try:
             cache_file.write_text(json.dumps(root, ensure_ascii=False, indent=2),
                                   encoding="utf-8")
         except OSError:
             pass
-        return fresh[:count]
+        return result[:count]
 
 
 def model_topic_cached(account: str = "a", vertical: str = "",
