@@ -90,6 +90,15 @@ class ShanghaiBenefitsVerticalTest(unittest.TestCase):
         self.assertEqual(norm["writing_mode"], "brief")
         self.assertEqual(norm["style"]["band"], "brief")
 
+    def test_displayed_char_count_excludes_title_and_images(self):
+        text = (
+            "# 上海本周优惠\n\n"
+            "## 商超\n\n"
+            "会员价 **89元**，满减后到手。\n\n"
+            "![收银小票](imgs/receipt.png)\n"
+        )
+        self.assertEqual(app.article_body_chars(text), len("商超会员价89元，满减后到手。"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -2969,13 +2969,41 @@ def article_headings(article: Path) -> list:
     return out
 
 
+_BODY_FENCE_RE = re.compile(r"```.*?```", re.DOTALL)
+_BODY_IMAGE_RE = re.compile(r"^\s*!\[[^\]]*\]\([^)]+\)\s*$", re.MULTILINE)
+_BODY_MARKDOWN_RE = re.compile(r"[*`_>#\[\]()!]|https?://\S+")
+
+
+def article_body_chars(text: str) -> int:
+    """Count readable body characters with the same scope as the pipeline.
+
+    Excludes the H1, image references and whitespace; keeps H2 headings and
+    normal punctuation. This is the number shown to users and checked against
+    the 500–1000 brief band.
+    """
+    text = _BODY_FENCE_RE.sub("", text or "")
+    text = _BODY_IMAGE_RE.sub("", text)
+    lines = []
+    skipped_title = False
+    for line in text.splitlines():
+        if not skipped_title and re.match(r"^#\s+", line):
+            skipped_title = True
+            continue
+        if line.lstrip().startswith("##"):
+            line = re.sub(r"^#{2,6}\s*", "", line)
+        lines.append(line)
+    body = "\n".join(lines)
+    body = _BODY_MARKDOWN_RE.sub("", body)
+    return len(re.sub(r"\s+", "", body))
+
+
 def article_stats(article: Path) -> dict:
     try:
         text = article.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return {"chars": 0, "images": 0, "headings": []}
     return {
-        "chars": len(re.sub(r"\s+", "", text)),
+        "chars": article_body_chars(text),
         "images": len(re.findall(r"^!\[", text, re.M)),
         "headings": article_headings(article),
     }
@@ -5269,7 +5297,9 @@ def scan() -> int:
                 state = job_state(job, writer_alive(rid))
                 billing_actions.append((rid, state))
                 art = src / "article.md"
-                body = re.sub(r"\s+", "", art.read_text(encoding="utf-8", errors="replace")) if art.exists() else ""
+                body = article_body_chars(
+                    art.read_text(encoding="utf-8", errors="replace")
+                ) if art.exists() else ""
                 st = ((job.get("stages") or {}).get("write") or {}).get("details") or {}
                 draft = read_json(src / "draft-result.json") or {}
                 cover_stage = ((job.get("stages") or {}).get("cover") or {}).get("details") or {}
@@ -5282,7 +5312,7 @@ def scan() -> int:
                 # 去重要把所有「可能变」的字段都比一遍。只比 updated_at 和字数不够：
                 # 账号归属这类改动不会体现在这两个字段上，改了就永远不刷新。
                 if (row and row["updated_at"] == job.get("updated_at")
-                        and row["body_chars"] == len(body)
+                        and row["body_chars"] == body
                         and row["account"] == job.get("account")
                         and row["vertical"] == (job.get("vertical") or valid_vertical(
                             account_vertical(job.get("account") or "")))
@@ -5307,7 +5337,7 @@ def scan() -> int:
                     (rid, job.get("account"),
                      job.get("vertical") or valid_vertical(account_vertical(job.get("account") or "")),
                      job.get("topic"), job.get("lane"), job.get("state"),
-                     len(body), st.get("quality_score"), st.get("quality_grade"),
+                     body, st.get("quality_score"), st.get("quality_grade"),
                      st.get("quality_blocking_count"), cover_backend,
                      draft.get("draft_media_id"), job.get("created_at"), job.get("updated_at"),
                      datetime.now(CST).isoformat(timespec="seconds")))
