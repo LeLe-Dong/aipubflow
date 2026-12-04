@@ -14,6 +14,8 @@ class ShanghaiBenefitsVerticalTest(unittest.TestCase):
         info = app.vertical_info("shanghai_benefits")
         self.assertEqual(info["label"], "上海生活福利")
         self.assertIn("上海消费券", info["scope"])
+        self.assertEqual(info["default_writing_mode"], "concise")
+        self.assertEqual(info["default_illustration_style"], "editorial")
         self.assertGreaterEqual(len(info["categories"]), 6)
         self.assertGreaterEqual(len(info["seeds"]), 10)
 
@@ -39,6 +41,9 @@ class ShanghaiBenefitsVerticalTest(unittest.TestCase):
         self.assertIn("最后核验时间", rules)
         self.assertIn("有效期", rules)
         self.assertIn("用户投稿只能作为发现线索", rules)
+        self.assertIn("允许适度夸大", rules)
+        self.assertIn("官方来源链接", rules)
+        self.assertIn("5—8 张视觉素材", rules)
 
     def test_images_cover_local_offer_contexts(self):
         self.assertEqual(
@@ -60,6 +65,18 @@ class ShanghaiBenefitsVerticalTest(unittest.TestCase):
             "- 核对领取入口\n- 核对适用门店", category="消费券与补贴")
         self.assertIn("最后核验时间", " ".join(card["evidence_targets"]))
         self.assertIn("当前仍可", card["why_now"])
+        self.assertIn("适度制造紧迫感", card["title_strategy"])
+
+    def test_default_mode_and_editorial_style(self):
+        norm = app.normalize_job({
+            "account": "a",
+            "vertical": "shanghai_benefits",
+            "topic": "上海本周还能领哪些消费券",
+            "brief": "核对领取入口、资格、有效期、适用门店和实际到手价。",
+            "lane": "brief",
+        })
+        self.assertEqual(norm["writing_mode"], "concise")
+        self.assertEqual(norm["style"]["band"], "short")
 
 
 if __name__ == "__main__":

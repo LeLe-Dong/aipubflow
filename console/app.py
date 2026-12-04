@@ -1502,6 +1502,8 @@ VERTICALS = {
         "label": "上海生活福利",
         "scope": "上海消费券 / 商场门店 / 餐饮团购 / 商超便利 / 文旅公共 / 交通出行 / 亲子社区",
         "audience": "在上海生活、通勤、消费和带娃的上班族、年轻家庭与社区家庭",
+        "default_writing_mode": "concise",
+        "default_illustration_style": "editorial",
         "categories": [
             "消费券与补贴", "商场门店", "餐饮团购", "商超便利",
             "文旅公共", "交通出行", "亲子社区",
@@ -1558,6 +1560,24 @@ VERTICALS = {
             "没有核验来源、条件不清或已经过期的优惠不得写成当前可用。"
             "不要写“人人都能领”“全网最低”“保证省钱”等无法证明的结论。"
             "商业推广链接必须在文中明确披露。"
+        ),
+        "title_rules": (
+            " 标题控制在 12—26 个汉字，优先使用具体金额、名额、到期时间、"
+            "适用区域和损失感制造注意力，例如“上海这周别错过”“最多能省多少”"
+            "“月底前还能领”。允许适度夸大利益差异和紧迫感，但每个数字、资格、"
+            "截止时间和“最后/最多/仅剩”都必须能在正文兑现。禁止虚构金额、"
+            "人人可领、全网最低、100% 可用和没有证据的倒计时。"
+        ),
+        "format_rules": (
+            " 文章优先采用“短导语 + 5 到 8 个可核验优惠条目 + 文末核验说明”。"
+            "开头 80 字内直接给出本周最值得看的金额、场景、区域或截止时间。"
+            "每项先写读者能得到什么，再用一两句话写领取资格、使用门槛和有效期，"
+            "紧跟官方来源链接或可复制的查询入口。公众号无法直接外链时，保留"
+            "来源名称、原文 URL 文本和可搜索的小程序/公众号入口。"
+            "全文控制在精简模式篇幅，段落以 1—3 句为主，一项优惠尽量不超过 180 字。"
+            "每 2—3 个优惠至少安排 1 张相关图片或插画，全文保持 5—8 张视觉素材；"
+            "图片必须对应具体门店、品类、账单、券面、交通或公共场景，不能只做装饰。"
+            "减少政策背景长段和方法论铺陈，把空间留给价格、条件、链接和实际动作。"
         ),
     },
     "health": {
@@ -4131,6 +4151,8 @@ def apply_vertical_profile(profile: dict, label: str, audience: str, vertical: s
             "不能替代医生诊断，也不推荐具体机构。"
         )
     profile["writer_instructions"] += info.get("writer_rules") or ""
+    profile["writer_instructions"] += info.get("title_rules") or ""
+    profile["writer_instructions"] += info.get("format_rules") or ""
     profile["voice"] = {
         "tone": "grounded-practical",
         "emotion_level": "low-to-medium",
@@ -4149,6 +4171,22 @@ def apply_vertical_profile(profile: dict, label: str, audience: str, vertical: s
             "结尾回到仍未解决的问题，不用模板式行动号召",
         ],
     }
+    if vertical == "shanghai_benefits":
+        profile["voice"].update({
+            "tone": "brisk-practical",
+            "title_style": "factual-urgent",
+            "banned_title_patterns": [
+                "虚构金额或免费资格",
+                "没有依据的最后一天/仅剩",
+                "人人可领/全网最低/100%可用",
+                "与正文条件不一致的夸大承诺",
+            ],
+            "signature_moves": [
+                "先用金额、场景、区域和截止时间让读者判断是否值得看",
+                "每项优惠紧跟官方来源、使用门槛和实际到手价",
+                "用图片、插画、账单或入口截图替代大段背景解释",
+            ],
+        })
     discovery = profile.get("topic_discovery")
     if not isinstance(discovery, dict):
         discovery = {}
@@ -4682,6 +4720,12 @@ def build_topic_card(account: str, vertical: str, title: str, brief: str,
         ]
         why_now = "优惠有明确时效，必须核对当前仍可领取、购买和核销。"
         information_gain = "把来源、资格、门槛、到期时间和最终实付整理成可直接使用的判断顺序。"
+        title_strategy = (
+            "12—26 字；具体区域/对象 + 金额、名额或截止时间 + 损失感；"
+            "允许适度制造紧迫感，但所有数字和资格必须能在正文兑现"
+        )
+    else:
+        title_strategy = "具体对象 + 明确变化/代价 + 可兑现的阅读理由"
     return {
         "goal": goal,
         "goal_label": goal_label,
@@ -4690,7 +4734,7 @@ def build_topic_card(account: str, vertical: str, title: str, brief: str,
         "why_now": why_now,
         "information_gain": information_gain,
         "evidence_targets": evidence_targets,
-        "title_strategy": "具体对象 + 明确变化/代价 + 可兑现的阅读理由",
+        "title_strategy": title_strategy,
         "source": source or "平台补全",
     }
 
@@ -4886,6 +4930,8 @@ def model_topics_fast(account: str, vertical: str, exclude=None, count: int = 10
         "你是「%s」的公众号内容策划。生成 %d 个可直接执行的候选选题。\n"
         "账号定位：%s\n垂类：%s\n选题范围：%s\n"
         "本垂类资料规则：%s\n"
+        "本垂类标题规则：%s\n"
+        "本垂类呈现规则：%s\n"
         "近期已写题目：%s\n"
         "每个题必须能用公开数据、公开条款或公开价格核验，不能编造案例；"
         "标题不超过 32 字，大白话，不用震惊体、连续反问或「不是 A 而是 B」句式。"
@@ -4902,6 +4948,8 @@ def model_topics_fast(account: str, vertical: str, exclude=None, count: int = 10
            info["label"],
            " / ".join(info.get("categories") or []),
            info.get("writer_rules") or "所有关键事实必须能由公开资料核验。",
+           info.get("title_rules") or "标题必须具体、真实、能兑现。",
+           info.get("format_rules") or "优先使用短段落、来源链接和必要配图。",
            "、".join(written) or "（还没有）")
     )
     body = json.dumps({
@@ -5722,7 +5770,10 @@ def normalize_job(payload: dict) -> dict:
     elif band == "long":
         writing_mode = "detailed"
     else:
-        writing_mode = DEFAULT_WRITING_MODE
+        writing_mode = vertical_info(vertical).get(
+            "default_writing_mode") or DEFAULT_WRITING_MODE
+        if writing_mode not in WRITING_MODES:
+            writing_mode = DEFAULT_WRITING_MODE
         band = WRITING_MODES[writing_mode]["band"]
     image_policy = payload.get("image_policy")
     if not isinstance(image_policy, dict):
@@ -6026,7 +6077,7 @@ def _create_job_locked_impl(payload: dict) -> dict:
         if isinstance(payload.get("image_policy"), dict) else ""
     ).strip().lower()
     if image_style not in ILLUSTRATION_STYLES:
-        image_style = "anime"
+        image_style = vinfo.get("default_illustration_style") or "anime"
     job.setdefault("image_policy", {})["illustration_mode"] = image_mode
     job["image_policy"]["illustration_style"] = image_style
     job["image_policy"]["inline_enabled"] = True
@@ -6039,6 +6090,9 @@ def _create_job_locked_impl(payload: dict) -> dict:
             "## 垂类边界\n" + vinfo["scope"] + "\n\n"
             "## 目标读者\n" + vinfo["audience"] + "\n\n"
             "## 内容模式\n" + mode_cfg["label"] + "：" + mode_cfg["desc"] + "\n\n"
+            "## 垂类资料规则\n" + (vinfo.get("writer_rules") or "关键事实必须有公开来源。") + "\n\n"
+            "## 垂类标题规则\n" + (vinfo.get("title_rules") or "标题必须具体且能在正文兑现。") + "\n\n"
+            "## 垂类呈现规则\n" + (vinfo.get("format_rules") or "优先使用短段落、来源链接和必要配图。") + "\n\n"
             "## 选题决策卡\n" + topic_card_markdown(topic_card) + "\n\n"
             "## 主题\n" + topic + "\n\n## 思路\n" + brief + "\n", encoding="utf-8")
 
