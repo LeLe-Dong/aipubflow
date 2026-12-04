@@ -21,7 +21,8 @@ import image_history  # noqa: E402
 
 
 def record_stage(job_path: Path, max_images: int,
-                 status: str = "completed", error: str = "") -> str:
+                 status: str = "completed", error: str = "",
+                 backend: str = "real_only") -> str:
     """只记录真实图阶段的完成状态，不再调用旧生图脚本。"""
     try:
         job = json.loads(job_path.read_text(encoding="utf-8"))
@@ -32,7 +33,7 @@ def record_stage(job_path: Path, max_images: int,
     except (OSError, ValueError):
         pass
     try:
-        detail = "backend=real_only;count=%d;required=5-8" % max_images
+        detail = "backend=%s;count=%d;required=5-8" % (backend, max_images)
         if error:
             detail += ";error=" + error[:160]
         r = subprocess.run(
@@ -147,8 +148,21 @@ def main() -> int:
         print(json.dumps({"status": "skipped", "reason": "article.md 还不存在"},
                          ensure_ascii=False))
         return 0
-    mode = str(((job.get("image_policy") or {}).get("illustration_mode"))
-               or "code_agent").strip().lower()
+    requested_mode = str(((job.get("image_policy") or {}).get("illustration_mode"))
+                         or "code_agent").strip().lower()
+    mode = requested_mode
+    hybrid_backend = "hybrid" if mode == "hybrid" else "real_only"
+    if mode == "hybrid":
+        generator = (app.HERE / "skills" / "wechat-code-illustrator"
+                     / "scripts" / "generate_code_illustrations.py")
+        if generator.is_file():
+            # Hybrid starts with a coherent pixel-art set, then adds real
+            # licensed photos for shop, receipt and public-space sections.
+            subprocess.run(
+                [app.PYTHON, str(generator), "--job", str(job_path), "--agent"],
+                capture_output=True, text=True, timeout=1900)
+        mode = "real"
+        args.max = max(7, int(args.max or 0))
     if mode in ("code", "code_local", "code_manga", "code_agent"):
         generator = (app.HERE / "skills" / "wechat-code-illustrator"
                      / "scripts" / "generate_code_illustrations.py")
@@ -190,7 +204,7 @@ def main() -> int:
               app.desired_image_count(sections, int(stats.get("chars") or 0)))
     if target <= 0:
         detail = record_stage(job_path, 0, status="skipped",
-                              error="没有有效小节")
+                              error="没有有效小节", backend=hybrid_backend)
         print(json.dumps({"status": "skipped", "reason": "没有可配图的小节",
                           "stage": detail[-200:]}, ensure_ascii=False))
         return 0
@@ -199,7 +213,8 @@ def main() -> int:
         complete = 5 <= existing <= 8
         detail = record_stage(
             job_path, existing, status="completed" if complete else "failed",
-            error="" if complete else "正文真实图片数量不在 5—8 张")
+            error="" if complete else "正文真实图片数量不在 5—8 张",
+            backend=hybrid_backend)
         print(json.dumps({"status": "completed" if complete else "error",
                           "reason": "正文已有符合数量要求的配图" if complete
                           else "正文图片数量不在 5—8 张",
@@ -214,7 +229,8 @@ def main() -> int:
                                  vertical=vertical, use_model=True)
     if not chosen:
         detail = record_stage(job_path, existing, status="failed",
-                              error="没有可配图的小节")
+                              error="没有可配图的小节",
+                              backend=hybrid_backend)
         print(json.dumps({"status": "error", "reason": "没有可配图的小节",
                           "stage": detail[-200:]}, ensure_ascii=False))
         return 0
@@ -352,7 +368,8 @@ def main() -> int:
     complete = 5 <= final_count <= 8
     detail = record_stage(
         job_path, final_count, status="completed" if complete else "failed",
-        error="" if complete else "真实图片不足 5—8 张")
+        error="" if complete else "真实图片不足 5—8 张",
+        backend=hybrid_backend)
     status = "completed" if complete else "error"
     print(json.dumps({
         "status": status,

@@ -603,6 +603,11 @@ def agent_generate(job_path: Path, job_dir: Path, article: Path,
             "但必须有具体人物动作或实物场景。"
         ),
         "diagram": "使用 baoyu-diagram 或 anatomy，优先准确表达流程和结构。",
+        "pixel": (
+            "使用 bb-video 的 pixel 规则：真正的低分辨率网格、有限色板、"
+            "硬边像素精灵和整格运动。主体优先商店货架、账单、优惠券、计算器、"
+            "交通闸机和公共场馆，不使用任何现有游戏的角色或标志性元素。"
+        ),
     }.get(visual_style, "使用原创二次元动漫场景。")
     prompt = f"""为微信公众号文章生成 {target} 张本地代码绘制的正文插图。
 
@@ -616,6 +621,10 @@ MiniMax 或其他图片生成模型。优先使用 baoyu-diagram；技术机制�
 漫画分镜可用 bb-video 的 manga 规则；需要动态图时使用 diagram-animation、
 whiteboard-animation、javascript-animation 或 animate。文章正文最终要使用 PNG。
 不要把所有图做成方框卡片；每张至少有一个角色动作、具象场景或明确的视觉叙事。
+像素模式使用 bb-video 的 pixel 风格：480×270 逻辑网格、12—20 色、最近邻放大，
+禁止柔边、渐变光晕和伪像素滤镜。{target} 张图至少使用三种不同构图：
+场景、物件近景、关卡/比价流程。最多两张出现人物，且不要复用同一姿势。
+大标题不超过画面 20%，中文标签尽量不超过 8 个字。
 
 输出：
 1. {target} 个 `imgs/code-agent-NN.png`

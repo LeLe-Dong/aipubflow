@@ -1462,6 +1462,7 @@ ILLUSTRATION_MODES = {
     "code": "本地二次元动漫插画",
     "code_manga": "本地黑白漫画插画",
     "code_agent": "Codex Skills 代码插画",
+    "hybrid": "像素插画 + 真实授权照片",
     "real": "真实授权图库",
     "handraw": "AI 手绘（MiniMax/Gemini）",
 }
@@ -1470,6 +1471,7 @@ ILLUSTRATION_STYLES = {
     "manga": "黑白漫画",
     "editorial": "编辑插画",
     "diagram": "信息图",
+    "pixel": "16位像素插画",
 }
 
 # 账号必须绑定垂类；新建任务可以临时覆盖。选题生成和账号档案都会读取这里。
@@ -1518,7 +1520,8 @@ VERTICALS = {
         "audience": "在上海生活、通勤、消费和带娃的上班族、年轻家庭与社区家庭",
         "default_writing_mode": "brief",
         "forced_writing_mode": "brief",
-        "default_illustration_style": "editorial",
+        "default_illustration_style": "pixel",
+        "illustration_mode": "hybrid",
         "categories": [
             "消费券与补贴", "商场门店", "餐饮团购", "商超便利",
             "文旅公共", "交通出行", "亲子社区",
@@ -6119,7 +6122,7 @@ def _create_job_locked_impl(payload: dict) -> dict:
     job["billing_user_id"] = billing_user
     # 平台正文插画统一由 Codex 插画角色生成，避免旧配置或请求参数
     # 把任务切回真实图库、模板图或其他生图服务。
-    image_mode = "code_agent"
+    image_mode = vinfo.get("illustration_mode") or "code_agent"
     image_style = str(
         (payload.get("image_policy") or {}).get("illustration_style")
         if isinstance(payload.get("image_policy"), dict) else ""

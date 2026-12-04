@@ -711,6 +711,23 @@ def codex_cover_generate(job_json: Path, job_dir: Path, article: Path,
                str(linked.get("visual_subject") or "")[:160],
                str(linked.get("why_relevant") or "")[:160])
         )
+    policy = job.get("image_policy") if isinstance(job.get("image_policy"), dict) else {}
+    visual_style = str(policy.get("illustration_style") or "anime").lower()
+    style_rule = {
+        "pixel": (
+            "使用 bb-video 的正统 16 位像素规则：低分辨率逻辑网格、有限色板、"
+            "硬边精灵和最近邻放大。主体用上海商场、超市货架、账单、优惠券、"
+            "交通闸机或公共场馆，不照搬现有游戏角色与标志性资产。"
+        ),
+        "editorial": (
+            "使用克制的编辑概念场景，有明确人物动作或实物环境，不能像 PPT。"
+        ),
+        "manga": "使用黑白漫画墨线、网点、分镜和明确动作，不能像 PPT。",
+        "diagram": "使用 baoyu-diagram 或 anatomy，准确表达主题对象和关系。",
+    }.get(visual_style, (
+        "默认二次元动漫编辑插画：原创角色、cel shading、硬边阴影、绘景、"
+        "明确近中远景和镜头关系，不能像 PPT、卡片、流程图模板。"
+    ))
     prompt = f"""为微信公众号文章制作一张原创高质量封面插画背景。
 
 文章：{article}
@@ -724,13 +741,11 @@ def codex_cover_generate(job_json: Path, job_dir: Path, article: Path,
 2. `cover/code-agent-cover.json`：
 {{"file":"cover/code-agent-bg.png","heading":"逐字小节标题","source_quote":"正文逐字短句",
 "visual_subject":"画面实际出现的核心主体和动作",
-"why_relevant":"画面如何对应这篇正文","style":"anime|manga|editorial"}}
+"why_relevant":"画面如何对应这篇正文","style":"anime|manga|editorial|diagram|pixel"}}
 
 画面要求：
-- 必须使用当前角色工作区的 painted-anime-film、bb-video、baoyu-diagram
-  或 anatomy 等本地代码绘图 skill，不得调用任何生图模型。
-- 默认二次元动漫编辑插画：原创角色、cel shading、硬边阴影、绘景、
-  明确近中远景和镜头关系，不能像 PPT、卡片、流程图模板。
+- 必须使用当前角色工作区的本地代码绘图 skill，不得调用任何生图模型。
+- 本次视觉风格：{style_rule}
 - 只保留一个大主体、一个动作、一个结果或冲突；主体放右侧，
   左侧约 55% 保留低信息留白，供平台叠加中文标题。
 - 背景中不得出现任何文字、字母、数字、Logo、水印、文件正文或屏幕文字。

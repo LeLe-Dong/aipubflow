@@ -15,7 +15,9 @@ class ShanghaiBenefitsVerticalTest(unittest.TestCase):
         self.assertEqual(info["label"], "上海生活福利")
         self.assertIn("上海消费券", info["scope"])
         self.assertEqual(info["default_writing_mode"], "brief")
-        self.assertEqual(info["default_illustration_style"], "editorial")
+        self.assertEqual(info["default_illustration_style"], "pixel")
+        self.assertEqual(info["illustration_mode"], "hybrid")
+        self.assertEqual(app.ILLUSTRATION_STYLES["pixel"], "16位像素插画")
         self.assertGreaterEqual(len(info["categories"]), 6)
         self.assertGreaterEqual(len(info["seeds"]), 10)
 
